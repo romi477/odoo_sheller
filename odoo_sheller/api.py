@@ -1379,9 +1379,9 @@ def create_app(registry: Registry | None = None) -> FastAPI:
         x_os_admin_key: str | None = Header(None),
     ):
         session = session_or_404(session_id)
-        # Owning it, or having owned it, is authority enough: handing a session
-        # over is giving up the right to type, not the session. Taking one from
-        # someone you never gave it to is the admin act. Giving it to a human
+        # Owning it, or having given it away, is authority enough: handing a
+        # session over is giving up the right to type, not the session. Taking
+        # one you did not give is the admin act, and leaves its owner nothing. Giving it to a human
         # is a human's: the key that comes back types as one.
         if not session.held_by(x_os_session_key):
             require_admin(x_os_admin_key)
@@ -1390,7 +1390,9 @@ def create_app(registry: Registry | None = None) -> FastAPI:
                 session, x_os_session_key, x_os_admin_key, "hand the session to a human"
             )
         pending = session.pending_commands
-        write_key = session.transfer_owner(body.owner.model_dump())
+        write_key = session.transfer_owner(
+            body.owner.model_dump(), given=x_os_session_key == session.write_key
+        )
 
         # The new key is returned once, here. The previous one is already dead.
         return {

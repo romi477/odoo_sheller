@@ -599,7 +599,10 @@ A **handover** moves the right to type without disturbing anything else: the
 process, its namespace, and any open transaction all survive. The previous
 owner's key stops working for typing, but keeps working for `close`, `kill`,
 and taking the session back — giving away the right to type is not the same
-as giving away the session.
+as giving away the session. That holds only for a key whose holder gave the
+session away. When somebody else takes it, with the admin key or a ticket of
+their own, the key it was taken from keeps nothing: `key_status` still says
+`former_owner`, and every act with it is refused.
 
 The human is always the admin: they can watch any session, interrupt it,
 close or kill it, hand it to an agent, and grant or revoke `allow_commit` —

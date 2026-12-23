@@ -7,6 +7,12 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Fixed
+
+- A session taken from its owner leaves that key nothing: it could still close
+  the session, or take it back, so an agent's routine close ended a session a
+  human had taken over.
+
 ### Added
 
 - odoo.sh and server cards have the copy glyph local cards have: name, kind,

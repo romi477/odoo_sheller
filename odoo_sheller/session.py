@@ -330,10 +330,11 @@ class Session:
         # Held by whoever may execute code here. Rotated on every transfer, so a
         # previous owner's key stops working the moment ownership moves.
         self.write_key = secrets.token_urlsafe(24)
-        # Keys of previous owners. They cannot type any more, but whoever handed
-        # a session over keeps the right to end it or to take it back: giving
-        # away the right to type is not giving away the session.
+        # Keys of previous owners. None of them can type any more.
         self.former_keys: set[str] = set()
+        # Those among them whose holder gave the session away: they keep the
+        # right to end it or to take it back. A key taken from keeps nothing.
+        self._given_keys: set[str] = set()
         # Who each key was issued to, current and former. Granting commit, or
         # handing a session to a human, is a human's act: an agent holding its
         # own key must not be able to do either and so lift its own gate.
@@ -539,11 +540,14 @@ class Session:
         self._cancel_readers()
         self.journal.close()
 
-    def transfer_owner(self, owner: dict) -> str:
+    def transfer_owner(self, owner: dict, given: bool = True) -> str:
         """Hand the session to someone else and return the new write key.
 
         The process, its namespace and the open transaction all survive: that is
         the point of a handover. Only the right to type into it moves.
+
+        `given` says the owner is handing it over. False when somebody else is
+        taking it, and then the owner's key keeps no right to it.
         """
         previous = dict(self.owner)
         self.owner = dict(owner)
@@ -553,6 +557,8 @@ class Session:
         # whose work is in the transaction.
         self.inherited_pending = self.pending_commands
         self.former_keys.add(self.write_key)
+        if given:
+            self._given_keys.add(self.write_key)
         self.write_key = secrets.token_urlsafe(24)
         self._key_kinds[self.write_key] = self.owner.get("kind")
         # A grant does not travel either way: the new owner starts where
@@ -1073,13 +1079,13 @@ class Session:
                 self._set_state(SessionState.READY)
 
     def held_by(self, key: str | None) -> bool:
-        """True for the current owner and for anyone who owned it before.
+        """True for the current owner and for anyone who gave it away.
 
         Enough to close the session or take it back; never enough to type,
         which always checks `write_key` itself.
         """
 
-        return bool(key) and (key == self.write_key or key in self.former_keys)
+        return bool(key) and (key == self.write_key or key in self._given_keys)
 
     def _busy_reason(self) -> str:
         if self._abandoned_id is not None:

@@ -76,8 +76,9 @@ class FakeSession:
 
         return "former_owner" if key in self.former_keys else "invalid"
 
-    def transfer_owner(self, owner):
+    def transfer_owner(self, owner, given=True):
         self.calls.append(("transfer_owner", owner))
+        self.given = given
         self.former_keys.add(self.write_key)
         self.owner = dict(owner)
         self.write_key = "rotated-key" if len(self.former_keys) == 1 else f"rotated-key-{len(self.former_keys)}"
@@ -927,6 +928,26 @@ def test_a_former_owner_can_take_a_session_back(client):
     )
     assert response.status_code == 200
     assert response.json()["owner"]["kind"] == "human"
+
+
+@pytest.mark.parametrize(("headers", "given"), [
+    ({"X-OS-Session-Key": OWNER_KEY}, True),
+    ({"X-OS-Session-Key": "old-key"}, False),
+    ({"X-OS-Admin-Key": "admin-secret", "X-OS-Session-Key": "stranger"}, False),
+])
+def test_only_the_owner_gives_a_session_away(client, headers, given):
+    client.registry.session.former_keys = {"old-key"}
+    client.registry.session.key_kinds["old-key"] = "human"
+    client.registry.admin_key = "admin-secret"
+
+    response = client.post(
+        "/api/sessions/s1/owner",
+        json={"owner": {"kind": "human", "label": "browser"}},
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+    assert client.registry.session.given is given
 
 
 def test_taking_a_session_from_someone_else_needs_the_admin_key(client):

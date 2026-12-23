@@ -878,6 +878,23 @@ async def test_a_former_owner_may_still_close_what_it_handed_over(tmp_path):
         await session.kill()
 
 
+async def test_a_key_that_was_taken_from_holds_nothing(tmp_path):
+    """Only giving a session away leaves a way back. Taken from, the old key
+    neither closes it nor takes it again."""
+    session = await make_session(tmp_path)
+    await session.start()
+    try:
+        mine = session.write_key
+        theirs = session.transfer_owner({"kind": "agent", "label": "claude"})
+        session.transfer_owner({"kind": "human", "label": "browser"}, given=False)
+
+        assert not session.held_by(theirs)
+        assert session.key_status(theirs) == "former_owner"
+        assert session.held_by(mine), "what was given away earlier still holds"
+    finally:
+        await session.kill()
+
+
 # --- autoclose (test sessions clean up after themselves) -----------------
 
 
