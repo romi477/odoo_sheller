@@ -40,7 +40,7 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 ### Changed
 
 - **Save** of a new build or server folds the form.
-- The **×** on a build or server card is a red trash glyph, and asks before it
+- The **×** on a build or server card is the journal list's trash glyph, and asks before it
   removes the card.
 
 ## [1.13.4] — 2026-11-19

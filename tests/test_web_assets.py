@@ -4377,11 +4377,16 @@ def test_the_odoosh_note_says_to_press_allow_my_ip_on_odoosh_itself():
     assert "Allow my IP" not in _composer("ssh")
 
 
-def test_the_trash_that_forgets_a_card_is_red():
-    """The other icon keys are muted and turn cyan; this one throws a card
-    away, on the odoo.sh and the server cards alike."""
+def test_the_trash_that_forgets_a_card_looks_like_the_journal_one():
+    """One trash in the UI: muted, red only under the pointer, on the odoo.sh
+    and the server cards alike."""
     css = (WEB / "style.css").read_text(encoding="utf-8")
-    assert re.search(r"\nbutton\.icon\.forget\s*\{[^}]*color:\s*var\(--red\)", css)
+    rest = re.search(r"\nbutton\.icon\.forget\s*\{([^}]*)\}", css).group(1)
+    hover = re.search(r"\nbutton\.icon\.forget:hover:not\(:disabled\)\s*\{([^}]*)\}", css).group(1)
+    journal = re.search(r"\n\.journal-delete\s*\{([^}]*)\}", css).group(1)
+    assert "color: var(--muted-low)" in rest
+    assert "color: var(--muted-low)" in journal
+    assert "color: var(--red)" in hover
     assert _page().count('class="forget icon"') == 2
 
 
