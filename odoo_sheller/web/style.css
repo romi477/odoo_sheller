@@ -340,10 +340,20 @@ button.icon:hover:not(:disabled) {
   border-color: var(--chrome-edge);
 }
 
-/* The cross on a build or server card removes it: amber, as writing is, not the
-   cyan of the keys that only look. */
+/* The trash on a build or server card removes it: red, the one key here that
+   throws something away. */
+button.icon.forget {
+  color: var(--red);
+}
+
+button.icon.forget svg {
+  display: block;
+}
+
 button.icon.forget:hover:not(:disabled) {
-  color: var(--amber);
+  color: var(--red);
+  border-color: transparent;
+  background: var(--red-dark);
 }
 
 #refresh.spinning {

@@ -220,7 +220,7 @@ its last probe said, its stage badge the stricter of its own and the build's,
 and `production` is the one badge on this screen that
 is red — tinted like the rest, not filled; the word and its weight say what the
 colour does not shout. The
-**×** removes a card and changes nothing on the instance; it is disabled
+The red **trash** glyph removes a card and changes nothing on the instance; it is disabled
 while the build has a session open, and says so, because this card is the
 only record of that hostname on this machine and the session would be left
 with nothing pointing at it.
@@ -235,7 +235,7 @@ stored — is probed first when **Open session** is pressed, and the session ope
 only if the answer is an Odoo this tool can run; otherwise the probe's own words
 are on the card and nothing is opened. A card that runs a session therefore always
 knows which Odoo it is, *not verified* for 13 and 14 included. The same holds for a
-server. While a session is open on a card its **Edit** is disabled, as **×** is: a
+server. While a session is open on a card its **Edit** is disabled, as the trash is: a
 session runs on what the card says, and the card is not to change under it.
 
 Opening one is the longest wait on this screen — an SSH connection, then the
@@ -291,7 +291,7 @@ Odoo, and whether the config is readable by that user.
 A card shows `user@host:port`, who it runs as, the stage, and, for Odoo 13
 and 14, an amber *Odoo 13 · not verified* line under the facts — the version is the one this
 tool was not run against, not a verdict on the probe, which has passed. A line, not a
-badge: a badge this wide left the others no room. **edit** puts it back in the form; **×** removes it. Both are disabled
+badge: a badge this wide left the others no room. **edit** puts it back in the form; the red **trash** glyph removes it. Both are disabled
 while a session is open on it. Opening one waits the same way an odoo.sh build
 does, with the server's own stderr as progress. An unknown host key is refused
 with what to do: connect once from a terminal and accept it.

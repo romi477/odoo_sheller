@@ -2628,8 +2628,8 @@ def test_the_build_card_names_its_buttons_for_what_they_do():
     forget = re.search(r'<button class="forget[^"]*"([^>]*)>(.*?)</button>', template, re.DOTALL)
     assert forget is not None
     attributes, label = forget.group(1), forget.group(2)
-    assert re.sub(r"<[^>]*>", "", label).strip() in {"×", "✕"}, (
-        "a mark, not a word, beside three real buttons"
+    assert "<svg" in label and not re.sub(r"<[^>]*>", "", label).strip(), (
+        "a trash glyph, not a word, beside three real buttons"
     )
     assert 'aria-label="Forget' in attributes, "the mark needs a name for a screen reader"
     assert "Remove this build from the list" in attributes
@@ -4357,14 +4357,11 @@ def test_the_odoosh_note_says_to_press_allow_my_ip_on_odoosh_itself():
     assert "Allow my IP" not in _composer("ssh")
 
 
-def test_the_cross_that_forgets_a_card_turns_amber_under_the_pointer():
-    """The other icon keys turn cyan; this one removes a card, so it takes the
-    colour of an act that writes — on the odoo.sh and the server cards alike, since
-    both carry the same key."""
+def test_the_trash_that_forgets_a_card_is_red():
+    """The other icon keys are muted and turn cyan; this one throws a card
+    away, on the odoo.sh and the server cards alike."""
     css = (WEB / "style.css").read_text(encoding="utf-8")
-    assert re.search(
-        r"button\.icon\.forget:hover:not\(:disabled\)\s*\{[^}]*color:\s*var\(--amber\)", css
-    )
+    assert re.search(r"\nbutton\.icon\.forget\s*\{[^}]*color:\s*var\(--red\)", css)
     assert _page().count('class="forget icon"') == 2
 
 
