@@ -135,6 +135,17 @@ def test_error_is_structured_and_traceback_holds_only_user_frames():
     assert "bootstrap.py" not in error["traceback"]
 
 
+def test_a_huge_error_is_clipped_and_keeps_its_type():
+    """Unclipped it overran the daemon's line limit, and FrameTooLarge stood
+    where the real error should."""
+    out, _, _ = run_bootstrap([{"t": "exec", "id": 1, "code": "raise ValueError('x' * 8000000)"}])
+    error = out[1]["error"]
+    assert error["type"] == "ValueError"
+    assert len(error["message"]) <= 100000
+    assert len(error["traceback"]) <= 100000
+    assert "os-cell-1" in error["traceback"]
+
+
 def test_syntax_error_is_reported_not_fatal():
     out, _, _ = run_bootstrap([
         {"t": "exec", "id": 1, "code": "def ("},

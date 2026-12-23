@@ -49,13 +49,8 @@ def _os_error(exc, cell):
     tb = exc.__traceback__
     while tb is not None and tb.tb_frame.f_code.co_filename != cell:
         tb = tb.tb_next
-    lines = traceback.format_exception(type(exc), exc, tb)
 
-    return {
-        "type": type(exc).__name__,
-        "message": str(exc),
-        "traceback": "".join(lines),
-    }
+    return _os_error_of(exc, "".join(traceback.format_exception(type(exc), exc, tb)))
 
 
 def _os_safe_repr(value):
@@ -453,10 +448,17 @@ def _os_run_test(env, module, test_class, test_method, params=None):
     return _os_run_frame(captured, started, error, test)
 
 
-def _os_error_of(exc):
-    """An exception as a result frame carries it. Called inside its `except`."""
+def _os_error_of(exc, trace=None):
+    """An exception as a result frame carries it, clipped like any payload.
 
-    return {"type": type(exc).__name__, "message": str(exc), "traceback": traceback.format_exc()}
+    Without `trace`, called inside its `except`.
+    """
+
+    return {
+        "type": type(exc).__name__,
+        "message": _os_clip(str(exc), _OS_MAX_RESULT)[0],
+        "traceback": _os_clip(trace or traceback.format_exc(), _OS_MAX_RESULT)[0],
+    }
 
 
 def _os_run_frame(captured, started, error, test):
@@ -1297,11 +1299,7 @@ def _os_boundary(env, kind, request_id):
     # reported, not fatal.
     except BaseException as exc:  # noqa: BLE001
         _OS_LIVE[0] = False
-        error = {
-            "type": type(exc).__name__,
-            "message": str(exc),
-            "traceback": traceback.format_exc(),
-        }
+        error = _os_error_of(exc)
 
     return _os_plain(request_id, error, time.time() - started)
 
