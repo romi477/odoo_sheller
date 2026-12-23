@@ -12,6 +12,8 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - A session taken from its owner leaves that key nothing: it could still close
   the session, or take it back, so an agent's routine close ended a session a
   human had taken over.
+- A `%` in a database password no longer breaks the probe, nor one in
+  `addons_path` the test listing.
 
 ### Added
 

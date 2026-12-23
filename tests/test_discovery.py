@@ -125,7 +125,9 @@ def test_probe_source_reads_version_and_db_name_from_a_fake_container(tmp_path):
     release.write_text("version_info = (19, 0, 0, 'final', 0, '')\n", encoding="utf-8")
     conf = tmp_path / "odoo.conf"
     conf.write_text(
-        "[options]\ndb_name = acme_dev\ndb_host = nowhere.invalid\ndb_user = odoo\n",
+        "[options]\ndb_name = acme_dev\ndb_host = nowhere.invalid\ndb_user = odoo\n"
+        # A `%` in a password is a password: Odoo reads its config raw.
+        "db_password = pa%ss\n",
         encoding="utf-8",
     )
 
@@ -307,6 +309,14 @@ def _run_list_tests_source(tmp_path, module, conf, extra_env=None):
     assert lines, proc.stdout + proc.stderr
 
     return json.loads(lines[-1])
+
+
+def test_list_tests_source_reads_a_percent_in_the_addons_path(tmp_path):
+    _fake_bin, conf = _write_fake_odoo(tmp_path, "addons_path = /x%y")
+
+    assert _run_list_tests_source(tmp_path, "nothing_here", conf)["error_code"] == (
+        "module_not_found"
+    )
 
 
 def test_list_tests_source_walks_a_fake_addon_tree(tmp_path):

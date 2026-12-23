@@ -80,7 +80,7 @@ def clean(value):
 
 params = {"host": "localhost", "port": 5432, "user": "odoo", "password": None}
 if result["config"]:
-    parser = configparser.ConfigParser()
+    parser = configparser.RawConfigParser()
     parser.read(result["config"])
     if parser.has_section("options"):
         options = parser["options"]
@@ -136,7 +136,7 @@ def clean(value):
 
 roots = []
 if config:
-    parser = configparser.ConfigParser()
+    parser = configparser.RawConfigParser()
     parser.read(config)
     if parser.has_section("options"):
         raw = clean(parser["options"].get("addons_path"))
