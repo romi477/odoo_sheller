@@ -2956,10 +2956,10 @@ def test_a_remote_card_offers_the_same_copy(app_js):
         assert key in render, key
     # An Access line names a key file on this machine: it stays off the clipboard.
     assert "access" not in render
-    page = (WEB / "index.html").read_text(encoding="utf-8")
-    for template in ("odoosh-card", "ssh-card"):
-        card = re.search(rf'<template id="{template}">(.*?)</template>', page, re.DOTALL)
-        assert 'class="facts-line"' in card.group(1), template
+    assert "card.querySelector('.card-facts').append(copy)" in render
+    css = (WEB / "style.css").read_text(encoding="utf-8")
+    corner = re.search(r"\n\.card-facts \.copy-meta \{([^}]*)\}", css).group(1)
+    assert "right: 0" in corner and "bottom: 0" in corner
 
 
 @pytest.mark.parametrize(("save", "mode"), [("saveBuildForm", "odoosh"), ("saveServerForm", "ssh")])

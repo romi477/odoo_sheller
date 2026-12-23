@@ -1520,7 +1520,7 @@ function renderRemoteCards(kind) {
       odoo_version: probe.odoo_version || null,
       stage: stageName || null,
     }));
-    card.querySelector('.facts-line').append(copy);
+    card.querySelector('.card-facts').append(copy);
     // A recipe that no longer parses is the card's own fault, and said on it.
     const broken = entry.summary?.error;
     if (entry.probing) {

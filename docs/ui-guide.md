@@ -209,8 +209,8 @@ is what stays. A card with a name of
 its own also says which build it is, under its title. Two cards are never
 called the same, and a name the daemon refuses is said under the form.
 
-Each card of both entered kinds ends its facts line with the same two-sheet copy
-glyph a local card has. It puts one line of JSON on the clipboard: the card's
+Each card of both entered kinds has the same two-sheet copy glyph a local card
+has, in its bottom right corner. It puts one line of JSON on the clipboard: the card's
 name, its kind, the database and Odoo version when known (from the last probe),
 and the stage. Access, Launch and hostname stay off it.
 

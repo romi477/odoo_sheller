@@ -628,11 +628,6 @@ button.region-toggle:active:not(:disabled) {
 .card-facts .probe-note {
   margin: 0;
 }
-/* A remote card has no picker row: its copy glyph ends the meta line. */
-.facts-line {
-  display: flex;
-  gap: 8px;
-}
 
 /* A version nothing has run on here (13, 14): let through, and said so in red on a
    line of its own — a badge this wide beside the name left the others no room.
@@ -1012,6 +1007,18 @@ button.odoosh-save {
 .copy-meta[data-flash='copied']:not(:disabled) {
   color: var(--green);
   opacity: 1;
+}
+
+/* A remote card has no picker row: its copy glyph takes the bottom right
+   corner, and the facts stop short of it. */
+.card-facts:has(.copy-meta) {
+  position: relative;
+  padding-right: 22px;
+}
+.card-facts .copy-meta {
+  position: absolute;
+  right: 0;
+  bottom: 0;
 }
 
 .startup-log {
