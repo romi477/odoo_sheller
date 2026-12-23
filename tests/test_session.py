@@ -1506,6 +1506,9 @@ async def test_progress_events_fire_per_change_not_per_line(tmp_path):
     session = await make_session(tmp_path, script=PROGRESS_FAKE,
                                  on_event=lambda event: seen.append(event))
     await session.start()
+    # The fake logs one line before any run; read late, it would count as this one's.
+    while not session.stderr_tail(1):
+        await asyncio.sleep(0.01)
     await session.run_test("sale", "TestSaleOrder")
     progress = [event for event in seen if event["kind"] == "test_progress"]
     # One when the run starts, one per matched line (4), one clearing it.
