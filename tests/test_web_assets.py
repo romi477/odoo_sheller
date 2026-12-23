@@ -1,6 +1,7 @@
 """Checks on the served UI.
 
-These do not run the UI — there is no JS toolchain in this project on purpose.
+These do not run the UI — there is no JS toolchain in this project on purpose;
+`node`, where there is one, only parses the scripts.
 What they can prove honestly is the contract between the three files: the page
 is self-contained, the editor is vendored, the assets are served, and every
 static selector app.js reaches for actually exists in index.html. That last one
@@ -11,6 +12,8 @@ Behaviour that needs a browser is verified by hand — see the plan, Task 8.
 """
 
 import re
+import shutil
+import subprocess
 import tomllib
 from html.parser import HTMLParser
 from pathlib import Path
@@ -23,6 +26,23 @@ from odoo_sheller.api import create_app
 WEB = Path(__file__).resolve().parent.parent / "odoo_sheller" / "web"
 UNMASKED_WARNING = "unmasked"
 LOCAL = "http://127.0.0.1:8765"
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="no node to parse with")
+@pytest.mark.parametrize("script", [
+    "odoo_sheller/web/app.js",
+    "odoo-sheller-app/src/shell.js",
+    "odoo-sheller-app/src/highlight.js",
+])
+def test_the_script_parses(script):
+    """Every other check here reads the source as text, so a syntax error —
+    a blank screen — passed them all."""
+    run = subprocess.run(
+        ["node", "--check", str(WEB.parent.parent / script)],
+        capture_output=True, text=True, check=False,
+    )
+
+    assert run.returncode == 0, run.stderr
 
 
 class _Markup(HTMLParser):
