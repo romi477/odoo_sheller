@@ -1547,7 +1547,13 @@ function renderRemoteCards(kind) {
     card.querySelector('.start').addEventListener('click', () => openRemote(kind, entry));
     card.querySelector('.reprobe').addEventListener('click', () => kind.reprobe(entry));
     card.querySelector('.reprobe').disabled = Boolean(broken);
-    card.querySelector('.forget').addEventListener('click', () => kind.forget(entry));
+    card.querySelector('.forget').addEventListener('click', async () => {
+      // The card is the only record of this target here, and there is no undo.
+      const question = `Remove “${entry.name}”? Nothing on the instance changes, but ${kind.forgetKept}`;
+      if (await confirmDialog(question, 'Remove')) {
+        kind.forget(entry);
+      }
+    });
     const edit = card.querySelector('.edit');
     edit.addEventListener('click', () => kind.edit(entry));
 

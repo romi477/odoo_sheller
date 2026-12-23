@@ -4365,6 +4365,12 @@ def test_the_trash_that_forgets_a_card_is_red():
     assert _page().count('class="forget icon"') == 2
 
 
+def test_a_card_is_removed_only_after_a_yes(app_js):
+    render = re.search(r"function renderRemoteCards\(.*?\n\}\n", app_js, re.DOTALL).group(0)
+    assert re.search(r"if \(await confirmDialog\([^)]*\)\) \{\s*kind\.forget\(entry\);", render)
+    assert app_js.count("kind.forget(") == 1, "no second way past the question"
+
+
 def test_a_card_nobody_has_probed_is_probed_before_a_session_opens_on_it(app_js):
     """The card says which Odoo it is — and says *not verified* for 13 and 14 —
     from its probe. Opening a session without one left a card that was running a

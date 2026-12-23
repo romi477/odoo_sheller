@@ -220,7 +220,7 @@ its last probe said, its stage badge the stricter of its own and the build's,
 and `production` is the one badge on this screen that
 is red — tinted like the rest, not filled; the word and its weight say what the
 colour does not shout. The
-The red **trash** glyph removes a card and changes nothing on the instance; it is disabled
+The red **trash** glyph asks first, then removes a card; it changes nothing on the instance; it is disabled
 while the build has a session open, and says so, because this card is the
 only record of that hostname on this machine and the session would be left
 with nothing pointing at it.
