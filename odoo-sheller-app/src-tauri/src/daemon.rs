@@ -373,6 +373,8 @@ pub fn resolve_uv() -> Option<PathBuf> {
 pub fn spawn_daemon(kind: &DaemonKind, docker: Option<&Path>) -> Result<Child, String> {
     let logs = log_dir();
     fs::create_dir_all(&logs).map_err(|err| err.to_string())?;
+    // The last run's log is what says why it ended; keep one.
+    let _ = fs::rename(logs.join("daemon.log"), logs.join("daemon.log.1"));
     let log = File::create(logs.join("daemon.log")).map_err(|err| err.to_string())?;
     let mut command = match kind {
         DaemonKind::Bundled { exe } => Command::new(exe),

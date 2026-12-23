@@ -25,6 +25,8 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   `FrameTooLarge` with the real error lost.
 - A page that reconnects its socket fetches the feed again, so a command that
   finished meanwhile no longer stays `running`.
+- The app keeps the previous run's `daemon.log` as `daemon.log.1`, instead of
+  overwriting the reason it ended.
 
 ### Added
 
