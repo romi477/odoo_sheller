@@ -797,3 +797,16 @@ def test_delete_removes_a_psql_journal(tmp_path):
     path = _psql_journal(tmp_path)
     journal.delete_journal(tmp_path, "psql_abc123")
     assert not path.exists()
+
+
+def test_a_journal_is_readable_by_its_owner_only(tmp_path):
+    """It holds results unmasked, credentials included — as private as the admin key."""
+    root = tmp_path / "journals"
+    root.mkdir(mode=0o755)
+    root.chmod(0o755)  # one an earlier version made
+    log = journal.Journal(root / "a.jsonl")
+    log.write("exec", code="1")
+    log.close()
+
+    assert root.stat().st_mode & 0o777 == 0o700
+    assert log.path.stat().st_mode & 0o777 == 0o600

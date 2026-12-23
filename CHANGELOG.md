@@ -7,6 +7,11 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Security
+
+- Journals were created readable by other accounts on the machine. The
+  directory is now `0700` and each new file `0600`.
+
 ### Fixed
 
 - A session taken from its owner leaves that key nothing: it could still close

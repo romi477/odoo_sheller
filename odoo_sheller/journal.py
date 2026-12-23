@@ -4,6 +4,7 @@ Journals are unmasked: they can contain credentials read out of the database.
 They stay local, out of git, and are reviewed before being shared.
 """
 
+import contextlib
 import json
 import logging
 import re
@@ -51,6 +52,11 @@ class Journal:
         record.update(fields)
         line = json.dumps(record, ensure_ascii=False, default=str) + "\n"
         if self._handle is None:
+            # The directory too: it covers the files an earlier version left
+            # readable. A mount that will not take a mode keeps its own.
+            with contextlib.suppress(OSError):
+                self.path.parent.chmod(0o700)
+            self.path.touch(mode=0o600)
             self._handle = self.path.open("a", encoding="utf-8")
         self._handle.write(line)
         self._handle.flush()

@@ -361,7 +361,8 @@ code you ran and the full output it produced — stdout, the returned value,
 tracebacks — in plain text, forever, until you delete the file yourself. If
 your code reads an API key or a password out of the database and prints it,
 returns it, or it shows up in a traceback, it is now sitting in that file
-exactly as read.
+exactly as read. The directory is kept `0700` and each new file `0600`, so
+other accounts on the machine cannot read it.
 
 This isn't an oversight left for later — it's a genuinely harder problem
 than it looks, and doing it badly is worse than not doing it. A naive
