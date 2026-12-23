@@ -797,6 +797,10 @@ async function saveBuildForm() {
     return;
   }
   resetBuildForm();
+  // A card being written is done with its form, as on Cancel.
+  if (!editing) {
+    setComposerCollapsed('odoosh', true);
+  }
   await loadTargets();
   // A new name says nothing new about the instance; a new build or host does.
   if (!editing || editing.build !== build || editing.host !== host) {
@@ -1067,6 +1071,10 @@ async function saveServerForm() {
     return;
   }
   resetServerForm();
+  // A card being written is done with its form, as on Cancel.
+  if (!editing) {
+    setComposerCollapsed('ssh', true);
+  }
   await loadTargets();
 }
 
@@ -1502,6 +1510,17 @@ function renderRemoteCards(kind) {
 
     const note = card.querySelector('.probe-note');
     card.querySelector('.meta').textContent = kind.facts(entry, probe).filter(Boolean).join(' · ');
+    // The local card's glyph, cloned: one drawing of it in the page.
+    const copy = document.querySelector('#container-card').content.querySelector('.copy-meta').cloneNode(true);
+    copy.title = `Copy this ${kind.noun} as JSON — name, database, Odoo version and stage — to paste to an agent.`;
+    copy.addEventListener('click', () => copyJson(copy, {
+      target: entry.name,
+      kind: entry.kind,
+      database: entry.summary?.database || probe.db_name || null,
+      odoo_version: probe.odoo_version || null,
+      stage: stageName || null,
+    }));
+    card.querySelector('.facts-line').append(copy);
     // A recipe that no longer parses is the card's own fault, and said on it.
     const broken = entry.summary?.error;
     if (entry.probing) {
@@ -2041,12 +2060,15 @@ function copyTarget(name) {
   // Read exactly the way startSession reads it, or the copy would name a
   // database the Start button beside it would not have used.
   const database = select.hidden ? manual.value.trim() : select.value;
-  copyText(JSON.stringify({
+  copyJson(card.querySelector('.copy-meta'), {
     container: name,
     database,
     odoo_version: container.probe?.odoo_version || null,
-  }));
-  const button = card.querySelector('.copy-meta');
+  });
+}
+
+function copyJson(button, target) {
+  copyText(JSON.stringify(target));
   // A clipboard leaves no mark on the screen, so the glyph says it happened.
   // Only the flag moves: both glyphs are in the markup and the stylesheet
   // chooses, so nothing here can lose the icon.

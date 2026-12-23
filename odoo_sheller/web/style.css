@@ -628,6 +628,11 @@ button.region-toggle:active:not(:disabled) {
 .card-facts .probe-note {
   margin: 0;
 }
+/* A remote card has no picker row: its copy glyph ends the meta line. */
+.facts-line {
+  display: flex;
+  gap: 8px;
+}
 
 /* A version nothing has run on here (13, 14): let through, and said so in red on a
    line of its own — a badge this wide beside the name left the others no room.

@@ -7,6 +7,15 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Added
+
+- odoo.sh and server cards have the copy glyph local cards have: name, kind,
+  database, Odoo version and stage as one line of JSON.
+
+### Changed
+
+- **Save** of a new build or server folds the form.
+
 ## [1.13.4] — 2026-11-19
 
 A container that keeps Odoo somewhere of its own — a dev container with the

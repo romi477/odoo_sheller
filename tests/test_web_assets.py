@@ -2925,7 +2925,8 @@ def test_the_copied_target_carries_what_an_agent_acts_on(app_js):
     body = re.search(r"function copyTarget\(.*?\n\}\n", app_js, re.DOTALL)
     assert body is not None
     text = body.group(0)
-    assert "JSON.stringify" in text
+    assert "copyJson(" in text
+    assert "JSON.stringify" in re.search(r"function copyJson\(.*?\n\}\n", app_js, re.DOTALL).group(0)
     for key in ("container", "database", "odoo_version"):
         assert key in text, key
     # The same read startSession does, or the copy would name a database the
@@ -2935,7 +2936,7 @@ def test_the_copied_target_carries_what_an_agent_acts_on(app_js):
 
 def test_the_copy_flashes_so_a_silent_clipboard_is_visible(app_js):
     """Copying leaves no trace on screen; without this the button looks dead."""
-    body = re.search(r"function copyTarget\(.*?\n\}\n", app_js, re.DOTALL).group(0)
+    body = re.search(r"function copyJson\(.*?\n\}\n", app_js, re.DOTALL).group(0)
     assert "copied" in body
     assert "setTimeout" in body
 
@@ -2945,6 +2946,26 @@ def test_the_copy_sits_at_the_far_edge_of_the_picker():
     block = re.search(r"\.copy-meta \{.*?\n\}", css, re.DOTALL)
     assert block is not None
     assert "margin-left: auto" in block.group(0)
+
+
+def test_a_remote_card_offers_the_same_copy(app_js):
+    render = re.search(r"function renderRemoteCards\(.*?\n\}\n", app_js, re.DOTALL).group(0)
+    assert ".copy-meta" in render
+    assert "copyJson(copy" in render
+    for key in ("target", "kind", "database", "odoo_version", "stage"):
+        assert key in render, key
+    # An Access line names a key file on this machine: it stays off the clipboard.
+    assert "access" not in render
+    page = (WEB / "index.html").read_text(encoding="utf-8")
+    for template in ("odoosh-card", "ssh-card"):
+        card = re.search(rf'<template id="{template}">(.*?)</template>', page, re.DOTALL)
+        assert 'class="facts-line"' in card.group(1), template
+
+
+@pytest.mark.parametrize(("save", "mode"), [("saveBuildForm", "odoosh"), ("saveServerForm", "ssh")])
+def test_saving_a_new_card_folds_the_form(app_js, save, mode):
+    body = re.search(rf"async function {save}\(.*?\n\}}\n", app_js, re.DOTALL).group(0)
+    assert re.search(rf"if \(!editing\) \{{\s*setComposerCollapsed\('{mode}', true\);", body)
 
 
 # --- one click opens a session ---------------------------------------------
@@ -3010,7 +3031,7 @@ def test_the_copy_is_a_glyph_rather_than_a_word(markup):
 
 
 def test_the_copied_state_swaps_the_glyph_without_touching_the_markup(app_js):
-    body = re.search(r"function copyTarget\(.*?\n\}\n", app_js, re.DOTALL).group(0)
+    body = re.search(r"function copyJson\(.*?\n\}\n", app_js, re.DOTALL).group(0)
     assert "dataset.flash" in body
     assert "textContent" not in body, "that would delete the icon"
 

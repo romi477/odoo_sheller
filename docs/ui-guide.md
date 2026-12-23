@@ -78,9 +78,10 @@ is open, right once it is folded — and a click on it folds the form to that ti
 or opens it again. They are **folded until someone opens them**, since most visits
 are to open a card already written; a form left open stays open on the next visit
 (each remembers its own choice), and a page that cannot keep the choice stays
-folded. A draft written in one survives being folded. Changing a card opens the
-server form for as long as it takes, and when the change is saved or dropped the
-form goes back to how it was left.
+folded. A draft written in one survives being folded. **Save** of a new card folds
+the form, as **Cancel** does. Changing a card opens the form for as long as it
+takes, and when the change is saved or dropped the form goes back to how it was
+left.
 
 ### Local
 
@@ -207,6 +208,11 @@ hostname and stage. Changing a card offers what changing a server card does:
 is what stays. A card with a name of
 its own also says which build it is, under its title. Two cards are never
 called the same, and a name the daemon refuses is said under the form.
+
+Each card of both entered kinds ends its facts line with the same two-sheet copy
+glyph a local card has. It puts one line of JSON on the clipboard: the card's
+name, its kind, the database and Odoo version when known (from the last probe),
+and the stage. Access, Launch and hostname stay off it.
 
 A saved build becomes a card and stays in the list, so a 40-character
 hostname is typed once rather than once per session. Each card carries what
