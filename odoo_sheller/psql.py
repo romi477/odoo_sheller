@@ -367,7 +367,9 @@ def clean(value):
 try:
     parser = configparser.RawConfigParser()
     parser.read(config)
-    options = parser["options"] if parser.has_section("options") else {}
+    options = server_db_options()
+    if parser.has_section("options"):
+        options.update((key, value) for key, value in parser["options"].items() if clean(value))
     host = clean(options.get("db_host")) or "localhost"
     port = clean(options.get("db_port")) or "5432"
     user = clean(options.get("db_user")) or "odoo"

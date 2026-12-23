@@ -281,6 +281,21 @@ def test_runner_treats_false_in_the_config_as_unset(tmp_path):
     assert "PGPASSWORD" not in seen["env"]
 
 
+def test_runner_fills_what_the_config_lacks_from_the_running_server(tmp_path, monkeypatch):
+    monkeypatch.setattr(sys.modules[__name__], "RUNNER_SOURCE", RUNNER_SOURCE.replace(
+        "\npsql = shutil.which",
+        "\nserver_db_options = lambda: {'db_host': 'server-db', 'db_password': 'pw'}"
+        "\npsql = shutil.which", 1,
+    ))
+    bin_dir, log = _fake_psql(tmp_path)
+
+    done = _run_runner(tmp_path, bin_dir, "[options]\ndb_user = someone\n")
+
+    assert done.returncode == 0, done.stderr
+    seen = _recorded(log)["env"]
+    assert (seen["PGHOST"], seen["PGUSER"], seen["PGPASSWORD"]) == ("server-db", "someone", "pw")
+
+
 def test_read_only_call_sets_the_default_and_timeouts(tmp_path):
     bin_dir, log = _fake_psql(tmp_path)
     _run_runner(tmp_path, bin_dir, CONFIG, read_only="1")

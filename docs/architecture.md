@@ -135,6 +135,10 @@ docker exec -i <container> sh -c 'exec 3<&0; exec <odoo-bin> shell [-c <config>]
 OSBOOT'
 ```
 
+A local launch runs one line between `exec 3<&0` and `exec <odoo-bin>`: it
+asks a running Odoo for the database server given on its command line and
+exports it as `PG*` (see [Target discovery](#target-discovery)).
+
 The same shape reaches an odoo.sh build, with a different prefix and no
 arguments of ours at all:
 
@@ -697,6 +701,18 @@ probes for both, a replacement takes both from the journal — and never looked
 up again at launch: a second lookup could time out or land elsewhere, and Odoo
 would dial localhost with nothing to say why. A session's `os_psql` gets the
 same path; a call by container alone looks for one as the probe does.
+
+**The database server** may not be in the config at all: the official image
+takes `HOST`, `USER` and `PASSWORD` from the environment and hands the server
+`--db_host`, `--db_user` and the rest. `locate.py` reads those from the running
+Odoo's command line, and they fill only what the config leaves unset — in the
+probe, in os_psql's runner, and at launch, where they are exported as `PGHOST`,
+`PGPORT`, `PGUSER` and `PGPASSWORD`, which Odoo (19 and up) or libpq (before)
+reads below the config. The launch is the one thing that looks up again, and
+it does so inside the container, so the password never travels to the daemon
+or into its `docker exec` arguments. Code in the session can read it from its
+environment, as it can from the server's command line. Local containers only:
+a server reached over SSH may run several Odoos.
 A major outside `SUPPORTED_MAJORS` (15 through 20) and `UNTESTED_MAJORS` (13 and
 14) is refused right here, with a specific message naming what would work,
 rather than accepted and left to fail on the first real command. 13 and 14 are

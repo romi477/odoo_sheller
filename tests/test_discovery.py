@@ -1075,3 +1075,34 @@ async def test_the_listing_offers_no_run_it_cannot_make(major, runner, files):
     })
     result = await discovery.list_tests("c", "widget", runner=fake_runner([(0, payload, "")]))
     assert result["js"] == {"runner": runner, "files": files, "run": None}
+
+
+@pytest.mark.parametrize(("config", "host"), [
+    ("[options]\n", "server-db"),
+    ("[options]\ndb_host = from-config\n", "from-config"),
+])
+def test_probe_fills_what_the_config_lacks_from_the_running_server(tmp_path, config, host):
+    """The config wins, as it does over the same values in the shell's environment."""
+    import subprocess
+    import sys
+
+    _write_fake_odoo(tmp_path, "")
+    conf = tmp_path / "odoo.conf"
+    conf.write_text(config, encoding="utf-8")
+    (tmp_path / "psycopg2.py").write_text(
+        "def connect(**params):\n    raise OSError(params['host'] + '|' + str(params['password']))\n",
+        encoding="utf-8",
+    )
+    source = discovery.PROBE_SOURCE.replace(
+        "\nresult = {",
+        "\nserver_db_options = lambda: {'db_host': 'server-db', 'db_password': 'pw'}\nresult = {", 1,
+    )
+    proc = subprocess.run(
+        [sys.executable, "-c", source], capture_output=True, text=True, timeout=30,
+        env={"ODOO_RC": str(conf), "PATH": f"{tmp_path}:/usr/bin:/bin", "PYTHONPATH": str(tmp_path),
+             "ODOO_SHELLER_SEARCH_ROOTS": str(tmp_path / "nowhere")},
+        check=False,
+    )
+    payload = json.loads(proc.stdout.splitlines()[-1])
+
+    assert payload["error"] == f"database list unavailable: {host}|pw"

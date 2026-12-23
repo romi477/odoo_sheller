@@ -445,8 +445,32 @@ def test_a_local_launch_without_a_config_passes_none(tmp_path):
     assert _launch(tmp_path, None) == ["shell", "-d", "db", "--no-http"]
 
 
-def test_the_launch_looks_nothing_up_of_its_own():
-    """One lookup, the probe's: the launch must not reach a different answer."""
-    script = build_command(TARGET, "pass")[6]
-    assert "python3" not in script
-    assert script.startswith("exec 3<&0; exec ")
+def test_the_launch_asks_the_container_for_the_database_server_only(tmp_path):
+    """odoo-bin and the config stay the probe's. The database server is asked in
+    the container, so a password given on a command line never leaves it."""
+    import subprocess
+
+    odoo_bin = tmp_path / "odoo-bin"
+    odoo_bin.write_text(
+        f'#!/bin/sh\nprintf "%s|%s" "$PGHOST" "$PGPASSWORD" > "{tmp_path / "seen"}"\n'
+        "cat > /dev/null\n",
+        encoding="utf-8",
+    )
+    odoo_bin.chmod(0o755)
+    python = tmp_path / "python3"
+    # Reads its stdin, which must not be the command pipe.
+    python.write_text(
+        "#!/bin/sh\ncat > /dev/null\necho \"export PGHOST=db PGPASSWORD='s e'\"\n",
+        encoding="utf-8",
+    )
+    python.chmod(0o755)
+    script = build_command(
+        Target(container="c", database="db", odoo_bin=str(odoo_bin)), "pass"
+    )[6]
+
+    subprocess.run(
+        ["sh", "-c", script], input="a frame\n", text=True, timeout=30, check=True,
+        env={"PATH": f"{tmp_path}:/usr/bin:/bin"},
+    )
+
+    assert (tmp_path / "seen").read_text(encoding="utf-8") == "db|s e"

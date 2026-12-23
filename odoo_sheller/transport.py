@@ -21,10 +21,14 @@ import shlex
 from dataclasses import dataclass
 from pathlib import Path
 
+from odoo_sheller.locate import LOCATE_SOURCE
 from odoo_sheller.names import check_ssh_name
 from odoo_sheller.paths import bootstrap_path
 from odoo_sheller.protocol import FRAME_LINE_LIMIT
 from odoo_sheller.recipe import HEREDOC_MARKER, Access, Launch, launch_script
+
+# Prints `export PG…` lines for the database server a running Odoo was given.
+DB_ENV_SOURCE = LOCATE_SOURCE + "\nexport_db_options()\n"
 
 DOCKER = "docker"
 ODOOSH = "odoosh"
@@ -155,6 +159,7 @@ def _script(target: Target, source: str) -> str:
         # launch runs inside the card's own user switch, which is why the
         # script is assembled here and not before it.
         return launch_script(target.launch, f"{source}\n{HEREDOC_MARKER}\n")
+    before = ""
     if target.kind == ODOOSH:
         # odoo.sh's own odoo-bin wrapper appends --database, --config,
         # --workers=0 and --no-http *after* whatever it is given, so a -d of
@@ -162,6 +167,12 @@ def _script(target: Target, source: str) -> str:
         # choice that does not exist: the build has exactly one database.
         launch = "odoo-bin shell"
     else:
+        # The database server of an Odoo already running here, asked in the
+        # container so its password stays there. fd 0 is the command pipe: the
+        # lookup reads nothing from it.
+        before = (
+            f'eval "$(python3 -c {shlex.quote(DB_ENV_SOURCE)} </dev/null 2>/dev/null 3<&-)"; '
+        )
         config = f"-c {shlex.quote(target.config)} " if target.config else ""
         launch = (
             f"{shlex.quote(target.odoo_bin)} shell {config}"
@@ -169,7 +180,7 @@ def _script(target: Target, source: str) -> str:
         )
 
     return (
-        f'exec 3<&0; exec {launch} <<"{HEREDOC_MARKER}"\n'
+        f'exec 3<&0; {before}exec {launch} <<"{HEREDOC_MARKER}"\n'
         f"{source}\n{HEREDOC_MARKER}\n"
     )
 

@@ -78,17 +78,19 @@ def clean(value):
 
     return value
 
-params = {"host": "localhost", "port": 5432, "user": "odoo", "password": None}
+options = server_db_options()
 if result["config"]:
     parser = configparser.RawConfigParser()
     parser.read(result["config"])
     if parser.has_section("options"):
-        options = parser["options"]
-        result["db_name"] = clean(options.get("db_name"))
-        params["host"] = clean(options.get("db_host")) or params["host"]
-        params["port"] = int(clean(options.get("db_port")) or 5432)
-        params["user"] = clean(options.get("db_user")) or params["user"]
-        params["password"] = clean(options.get("db_password"))
+        options.update((key, value) for key, value in parser["options"].items() if clean(value))
+result["db_name"] = clean(options.get("db_name"))
+params = {
+    "host": clean(options.get("db_host")) or "localhost",
+    "port": int(clean(options.get("db_port")) or 5432),
+    "user": clean(options.get("db_user")) or "odoo",
+    "password": clean(options.get("db_password")),
+}
 
 try:
     import psycopg2

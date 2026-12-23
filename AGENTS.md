@@ -106,6 +106,10 @@ docker exec -i <container> sh -c 'exec 3<&0; exec <odoo-bin> shell [-c <config>]
 OSBOOT'
 ```
 
+Before `exec <odoo-bin>` a local launch exports the `--db_*` a running Odoo was
+given as `PG*` variables (`locate.py`), so a database server that is not in the
+config still works and its password stays in the container.
+
 `exec 3<&0` duplicates the docker exec stdin pipe to fd 3 before Odoo replaces
 its own stdin with the heredoc. Odoo reads the bootstrap, hits EOF immediately,
 executes it; the command pipe survives on fd 3. The bootstrap is passed inline

@@ -338,3 +338,39 @@ def test_a_project_with_a_release_script_of_its_own_is_walked(locate, tmp_path):
     (project / "release.py").write_text("print('ship it')\n", encoding="utf-8")
     found, _ = locate["search"]([str(tmp_path)])
     assert found == str(odoo_bin)
+
+
+@pytest.mark.parametrize("flags", [
+    ["--db_host", "db", "--db_port", "5433", "--db_user", "u", "--db_password", "p w"],
+    ["--db_host=db", "--db_port=5433", "-r", "u", "-w", "p w"],
+])
+def test_a_running_odoo_names_its_database_server(locate, tmp_path, flags):
+    """The official image gives the server these and keeps them out of odoo.conf."""
+    proc = tmp_path / "proc"
+    odoo_bin = checkout(tmp_path / "w")
+    _process(proc, 1, "python3", odoo_bin, "--dev=all")
+    _process(proc, 2, "psql", "--db_host", "not-odoo")
+    _process(proc, 3, "python3", odoo_bin, *flags)
+
+    assert locate["server_db_options"](str(proc)) == {
+        "db_host": "db", "db_port": "5433", "db_user": "u", "db_password": "p w",
+    }
+
+
+def test_the_database_server_reaches_a_shell_quoted(locate, tmp_path):
+    import subprocess
+
+    proc = tmp_path / "proc"
+    odoo_bin = checkout(tmp_path / "w")
+    password = "a'b \"c\" $(x) %s"
+    _process(proc, 1, odoo_bin, "--db_host", "db", "-w", password)
+    lines = subprocess.run(
+        [sys.executable, "-c", discovery.LOCATE_SOURCE + f"\nexport_db_options({str(proc)!r})"],
+        capture_output=True, text=True, check=True,
+    ).stdout
+    seen = subprocess.run(
+        ["sh", "-c", lines + 'printf "%s|%s" "$PGHOST" "$PGPASSWORD"'],
+        capture_output=True, text=True, check=True, env={},
+    ).stdout
+
+    assert seen == f"db|{password}"

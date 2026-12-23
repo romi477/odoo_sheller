@@ -23,10 +23,17 @@ it. A config counts only with an `[options]` section, and the one nearest the
 checkout wins. Walked configs are taken only when the same walk found odoo-bin;
 an odoo-bin found otherwise takes a config beside it or one level up, never
 one from across the disk, which belongs to another instance.
+
+The database server is asked of a running Odoo too: the official image gives
+it `--db_host`, `--db_user` and the rest on the command line and keeps them out
+of odoo.conf. It fills only what the config leaves unset. A shell launch takes
+it as `PG*` variables (`export_db_options`), inside the container, so a
+password never travels to the daemon. Local containers only: a server reached
+over SSH may run several Odoos, and none of this is asked there.
 """
 
 LOCATE_SOURCE = r'''
-import os, re, shutil, time
+import os, re, shlex, shutil, time
 
 SEARCH_ROOTS = ["/workspace", "/home", "/opt", "/srv", "/mnt", "/app", "/code", "/odoo"]
 SEARCH_DEPTH = 4
@@ -36,6 +43,10 @@ SEARCH_BUDGET = 1.5
 SEARCH_SKIP = set(["proc", "sys", "dev", "run", "tmp", "node_modules", "__pycache__",
                    "site-packages", "dist-packages", "filestore", "postgresql", "addons"])
 OPTIONS = re.compile(r"^\s*\[options\]\s*$", re.M)
+DB_FLAGS = {"--db_host": "db_host", "--db_port": "db_port", "--db_user": "db_user",
+            "--db_password": "db_password", "-r": "db_user", "-w": "db_password"}
+PG_NAMES = {"db_host": "PGHOST", "db_port": "PGPORT", "db_user": "PGUSER",
+            "db_password": "PGPASSWORD"}
 
 
 def _standard_bins():
@@ -115,8 +126,8 @@ def search(roots, depth=SEARCH_DEPTH, budget=SEARCH_BUDGET):
     return found, configs
 
 
-def running(proc="/proc"):
-    """odoo-bin and its config, from the command line of an Odoo running here.
+def _servers(proc):
+    """(odoo_bin, the arguments after it, path resolver) of each Odoo running.
 
     An argument counts only when it is a file named odoo-bin or odoo: in
     `gosu odoo …`, `su odoo` or `chown -R odoo /data` the word is a user, and
@@ -126,7 +137,7 @@ def running(proc="/proc"):
     try:
         pids = [name for name in os.listdir(proc) if name.isdigit()]
     except OSError:
-        return None, None
+        return
     for pid in sorted(pids, key=int):
         try:
             with open(os.path.join(proc, pid, "cmdline"), "rb") as handle:
@@ -138,7 +149,7 @@ def running(proc="/proc"):
         except OSError:
             cwd = None
 
-        def absolute(path):
+        def absolute(path, cwd=cwd):
             if os.path.isabs(path):
                 return path
             return os.path.normpath(os.path.join(cwd, path)) if cwd else None
@@ -150,17 +161,46 @@ def running(proc="/proc"):
             binary = absolute(arg)
             if not binary or not os.path.isfile(binary):
                 continue
-            config = None
-            rest = args[index + 1:]
-            for position, option in enumerate(rest):
-                if option in ("-c", "--config") and position + 1 < len(rest):
-                    config = rest[position + 1]
-                    break
-                if option.startswith("--config="):
-                    config = option[len("--config="):]
-                    break
-            return binary, absolute(config) if config else None
+            yield binary, args[index + 1:], absolute
+            break
+
+
+def running(proc="/proc"):
+    """odoo-bin and its config, from the command line of an Odoo running here."""
+    for binary, rest, absolute in _servers(proc):
+        config = None
+        for position, option in enumerate(rest):
+            if option in ("-c", "--config") and position + 1 < len(rest):
+                config = rest[position + 1]
+                break
+            if option.startswith("--config="):
+                config = option[len("--config="):]
+                break
+        return binary, absolute(config) if config else None
     return None, None
+
+
+def server_db_options(proc="/proc"):
+    """The db_* settings a running Odoo was given on its command line."""
+    for _, rest, _ in _servers(proc):
+        found = {}
+        for position, argument in enumerate(rest):
+            flag, equals, value = argument.partition("=")
+            if flag not in DB_FLAGS:
+                continue
+            if not equals:
+                value = rest[position + 1] if position + 1 < len(rest) else ""
+            if value not in ("", "False", "false"):
+                found[DB_FLAGS[flag]] = value
+        if found:
+            return found
+    return {}
+
+
+def export_db_options(proc="/proc"):
+    """The same as `export` lines, for the shell that launches odoo-bin."""
+    for key, value in sorted(server_db_options(proc).items()):
+        print("export %s=%s" % (PG_NAMES[key], shlex.quote(value)))
 
 
 def _beside(odoo_bin):

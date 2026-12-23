@@ -27,6 +27,10 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   finished meanwhile no longer stays `running`.
 - The app keeps the previous run's `daemon.log` as `daemon.log.1`, instead of
   overwriting the reason it ended.
+- A container whose database server is named only on Odoo's command line, as
+  the official image does with `HOST`, `USER` and `PASSWORD`, now connects: the
+  probe, the shell and `os_psql` take `--db_host`, `--db_port`, `--db_user` and
+  `--db_password` from the running Odoo where the config has none.
 
 ### Added
 
