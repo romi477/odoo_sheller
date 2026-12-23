@@ -2632,6 +2632,11 @@ async function resyncSession(id) {
     }
     record.info = {...record.info, ...info};
     noteTesting(record, record.info.activity);
+    // The `ready` that fetches the feed may be among what was missed. The same
+    // pages as there: an owner's own running cell is not to be rebuilt.
+    if (record.awaitingInFlight || !keyFor(id)) {
+      loadSessionHistory(id, {withLogs: false});
+    }
     renderSessions();
   } catch (_error) {
     // The standing offline banner is the retry signal.

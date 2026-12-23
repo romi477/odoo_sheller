@@ -23,6 +23,8 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   written, ended the reading of a session's log, and in time froze it.
 - An exception with a very large message is clipped, instead of coming back as
   `FrameTooLarge` with the real error lost.
+- A page that reconnects its socket fetches the feed again, so a command that
+  finished meanwhile no longer stays `running`.
 
 ### Added
 
