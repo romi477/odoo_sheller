@@ -123,6 +123,8 @@ HOOT_REASONS = 10
 # A command's own log, bounded so one noisy exec cannot carry a session's
 # worth of lines into every response. The journal keeps all of it.
 EXEC_STDERR_LIMIT = 2000
+# What stands in the log for a line too long for the pipe's reader to hold.
+STDERR_TOO_LONG = b"[odoo-sheller: a log line was too long to read and was dropped]\n"
 # The stderr reader is its own task: lines already in the pipe when the result
 # frame lands have not necessarily been appended yet. Yielding briefly keeps
 # the tail of a run's output from being cut at an arbitrary point — the same
@@ -1144,15 +1146,27 @@ class Session:
         self._die("process ended")
 
     async def _read_stderr(self) -> None:
+        journalled = True
         while True:
-            line = await self.process.stderr.readline()
+            try:
+                line = await self.process.stderr.readline()
+            except ValueError:
+                # Left to raise, this ended the reader: the log stopped, and
+                # the process froze once the pipe filled.
+                line = STDERR_TOO_LONG
             if not line:
                 break
             text = line.decode("utf-8", "replace").rstrip("\n")
             self._stderr.append(text)
             for collector in self._stderr_collectors:
                 collector.append(text)
-            self.journal.write("stderr", line=text)
+            try:
+                self.journal.write("stderr", line=text)
+            except OSError as exc:
+                # A full disk. The pipe still has to be read; said once.
+                if journalled:
+                    logger.warning("session %s: log not journalled: %s", self.id, exc)
+                journalled = False
             self._emit({"kind": "stderr", "line": text})
             self._note_test_line(text)
 

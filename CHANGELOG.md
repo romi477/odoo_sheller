@@ -14,6 +14,8 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   human had taken over.
 - A `%` in a database password no longer breaks the probe, nor one in
   `addons_path` the test listing.
+- One log line too long for the reader, or a journal that could not be
+  written, ended the reading of a session's log, and in time froze it.
 
 ### Added
 

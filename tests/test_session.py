@@ -719,6 +719,62 @@ async def test_an_oversized_late_result_keeps_its_command_id(tmp_path, monkeypat
     assert entry["result"]["error"]["type"] == "FrameTooLarge"
 
 
+LONG_LOG_FAKE = r"""
+import json, sys
+sys.stdout.write(json.dumps({"t":"hello","protocol":1,"odoo":"19.0","python":"3.12.0",
+                             "db":"db","uid":1,"pid":4242}) + "\n")
+sys.stdout.flush()
+for line in sys.stdin:
+    frame = json.loads(line)
+    if frame["t"] == "exec":
+        sys.stderr.write("x" * 5000 + "\nafter\n")
+        sys.stderr.flush()
+    sys.stdout.write(json.dumps({"t":"bye" if frame["t"] == "close" else "result",
+                                 "id":frame["id"],"stdout":"","stdout_truncated":False,
+                                 "result":None,"result_truncated":False,"error":None,
+                                 "duration":0.01}) + "\n")
+    sys.stdout.flush()
+"""
+
+
+async def test_a_log_line_past_the_pipe_limit_does_not_stop_the_log(tmp_path):
+    process = await asyncio.create_subprocess_exec(
+        "python3", "-c", LONG_LOG_FAKE,
+        stdin=asyncio.subprocess.PIPE,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+        limit=1024,
+    )
+    session = Session("s1", TARGET, process, Journal(tmp_path / "s1.jsonl"))
+    await session.start()
+    try:
+        result = await session.execute("1")
+
+        assert "after" in result["stderr"]
+        assert any("too long" in line for line in result["stderr"]), "the loss is said"
+    finally:
+        await session.kill()
+
+
+async def test_a_journal_that_cannot_be_written_does_not_stop_the_log(tmp_path, monkeypatch):
+    session = await make_session(tmp_path, script=LONG_LOG_FAKE)
+    await session.start()
+    write = session.journal.write
+
+    def full_disk(kind, **fields):
+        if kind == "stderr":
+            raise OSError(28, "No space left on device")
+        write(kind, **fields)
+
+    monkeypatch.setattr(session.journal, "write", full_disk)
+    try:
+        result = await session.execute("1")
+
+        assert result["stderr"][-1] == "after"
+    finally:
+        await session.kill()
+
+
 async def test_close_is_accepted_while_a_command_is_abandoned(tmp_path, monkeypatch):
     """Close must stay reachable when the session is busy with a lost command."""
 
