@@ -7,6 +7,13 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [1.13.5] — 2026-12-23
+
+A container whose database server is only on Odoo's command line now connects,
+a session a human takes from an agent is really theirs, and journals are no
+longer readable by other accounts on the machine. Nothing is removed from the
+API or the MCP surface.
+
 ### Security
 
 - Journals were created readable by other accounts on the machine. The
@@ -40,8 +47,10 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 ### Changed
 
 - **Save** of a new build or server folds the form.
-- The **×** on a build or server card is the journal list's trash glyph, and asks before it
-  removes the card.
+- The **×** on a build or server card is the journal list's trash glyph, and
+  asks before it removes the card.
+- A new mark: a solid triangle centred in one ring. The old chevron did not sit
+  in its inner ring: two corners stuck out and the third fell short.
 
 ## [1.13.4] — 2026-11-19
 
@@ -2178,6 +2187,7 @@ explicit, confirmed act.
 - Deferred: outgoing HTTP tracing, `changed` record diffing, synchronous
   `with_delay`, and live streaming of output while a command runs.
 
+[1.13.5]: https://github.com/romi477/odoo_sheller/compare/v1.13.4...v1.13.5
 [1.13.4]: https://github.com/romi477/odoo_sheller/compare/v1.13.3...v1.13.4
 [1.13.3]: https://github.com/romi477/odoo_sheller/compare/v1.13.2...v1.13.3
 [1.13.2]: https://github.com/romi477/odoo_sheller/compare/v1.13.1...v1.13.2

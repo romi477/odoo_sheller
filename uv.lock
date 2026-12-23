@@ -435,7 +435,7 @@ wheels = [
 
 [[package]]
 name = "odoo-sheller"
-version = "1.13.4"
+version = "1.13.5"
 source = { editable = "." }
 dependencies = [
     { name = "fastapi" },

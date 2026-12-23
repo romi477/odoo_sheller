@@ -11,6 +11,7 @@ leaving the script to throw at runtime with a green test suite.
 Behaviour that needs a browser is verified by hand — see the plan, Task 8.
 """
 
+import math
 import re
 import shutil
 import subprocess
@@ -4375,6 +4376,19 @@ def test_the_odoosh_note_says_to_press_allow_my_ip_on_odoosh_itself():
     assert note is not None
     assert "Allow my IP" in note.group(1)
     assert "Allow my IP" not in _composer("ssh")
+
+
+def test_the_logo_s_triangle_sits_centred_in_its_ring():
+    """Centred by its box, the old chevron stuck out of the inner ring on two
+    corners and fell short on the third. All three are one distance out."""
+    svg = (WEB / "logo.svg").read_text(encoding="utf-8")
+    ring = re.search(r'<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"', svg)
+    cx, cy, radius = map(float, ring.groups())
+    path = re.search(r'<path d="M([\d.]+) ([\d.]+) L([\d.]+) ([\d.]+) V([\d.]+) Z"', svg)
+    x1, y1, x2, y2, y3 = map(float, path.groups())
+    out = [math.hypot(x - cx, y - cy) for x, y in ((x1, y1), (x2, y2), (x2, y3))]
+    assert max(out) - min(out) < 0.05
+    assert max(out) < radius
 
 
 def test_the_trash_that_forgets_a_card_looks_like_the_journal_one():
