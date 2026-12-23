@@ -2417,7 +2417,6 @@ async def test_a_closed_session_forgets_its_key(monkeypatch, answer):
     [
         {"error": "daemon_unreachable", "url": "http://127.0.0.1:8765"},
         {"error": "request_timed_out"},
-        {"error": "not_owner"},
     ],
 )
 async def test_a_close_that_did_not_happen_keeps_the_key(monkeypatch, answer):
@@ -2432,6 +2431,19 @@ async def test_a_close_that_did_not_happen_keeps_the_key(monkeypatch, answer):
     refused = await server.os_close_session("s1")
     assert refused == answer
     assert server._keys == {"s1": "k"}
+
+
+async def test_a_close_refused_as_not_owner_drops_the_key(monkeypatch):
+    """A human took the session: the key opens nothing any more, and kept it
+    would make every later call without a session_id ambiguous."""
+    async def call(method, path, session_id=None, **kwargs):
+
+        return {"error": "not_owner"}
+
+    monkeypatch.setattr(server, "_call", call)
+    monkeypatch.setattr(server, "_keys", {"s1": "k"})
+    assert (await server.os_close_session("s1"))["error"] == "not_owner"
+    assert server._keys == {}
 
 
 @pytest.mark.parametrize("limit, kept", [(0, []), (-3, []), (2, [2, 3]), (50, [0, 1, 2, 3])])
