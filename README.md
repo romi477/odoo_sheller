@@ -1,3 +1,5 @@
+<p align="center"><img src="odoo_sheller/web/logo.svg" alt="odoo-sheller" width="128" height="128"></p>
+
 # odoo-sheller
 
 Persistent Odoo REPL proxy (15 through 20): a local Python daemon keeps `odoo-bin shell`
