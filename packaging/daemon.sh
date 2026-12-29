@@ -7,6 +7,7 @@
 #   packaging/daemon.sh status     running, running but not from here, or not running
 #   packaging/daemon.sh log        follow its log
 #   packaging/daemon.sh key        print the admin key the web UI may ask for
+#   packaging/daemon.sh mcp        print the entry for an AI agent's config
 #
 # ODOO_SHELLER_PORT moves the port (8765).
 set -eu
@@ -18,6 +19,7 @@ PIDFILE="$STATE/daemon.pid"
 LOG="$STATE/daemon.log"
 BIN="$ROOT/.venv/bin/odoo-sheller"
 URL="http://127.0.0.1:$PORT/web"
+MCP="$STATE/bin/odoo-sheller-mcp"
 
 die() { echo "$@" >&2; exit 1; }
 
@@ -41,6 +43,14 @@ r.build_opener(r.ProxyHandler({})).open(sys.argv[1], timeout=1)
 ' "http://127.0.0.1:$PORT/health" >/dev/null 2>&1
 }
 
+# The path the desktop app gives agents too, so one entry serves both. A link that
+# works is left alone: it may be the app's. The app takes it over when it starts.
+link_mcp() {
+    [ -e "$MCP" ] && return
+    mkdir -p "$STATE/bin"
+    ln -sfn "$ROOT/.venv/bin/odoo-sheller-mcp" "$MCP"
+}
+
 start() {
     if pid="$(ours)"; then echo "already running (pid $pid) — $URL"; return; fi
     if [ ! -x "$BIN" ]; then
@@ -48,6 +58,7 @@ start() {
             || die "uv not found. Install it: https://docs.astral.sh/uv/getting-started/installation/"
         (cd "$ROOT" && uv sync --frozen --no-dev)
     fi
+    link_mcp
     if answers; then
         echo "a daemon already answers, not started by this script — $URL"
         return
@@ -106,5 +117,19 @@ case "${1:-}" in
         else echo "not running"; fi ;;
     log) tail -f "$LOG" ;;
     key) cat "$STATE/admin.key" ;;
-    *) die "usage: $0 start|stop|restart|status|log|key" ;;
+    mcp)
+        [ -e "$MCP" ] || [ -x "$BIN" ] || die "not installed yet, run: $0 start"
+        link_mcp
+        cat <<JSON
+{
+  "mcpServers": {
+    "odoo-sheller": {
+      "command": "$MCP",
+      "args": []
+    }
+  }
+}
+JSON
+        ;;
+    *) die "usage: $0 start|stop|restart|status|log|key|mcp" ;;
 esac

@@ -131,22 +131,35 @@ Every control is described in [docs/ui-guide.md](docs/ui-guide.md).
 
 ## Connect an AI agent
 
-Add this to your agent's MCP config, with your own absolute path:
+Claude, Cursor and other agents reach the daemon through a small MCP server that comes
+with it. Add one entry to the agent's config, then restart the agent. Get the entry,
+with your own path already in it, from whichever you run:
+
+| You run | Where the entry is |
+|---|---|
+| Desktop app | **Settings… → MCP**, press copy |
+| `packaging/daemon.sh` | `packaging/daemon.sh mcp` prints it |
+
+It is the same entry either way, so switching between the two changes nothing:
 
 ```json
 {
   "mcpServers": {
     "odoo-sheller": {
-      "command": "<project path>/.venv/bin/odoo-sheller-mcp",
+      "command": "/Users/<you>/.odoo-sheller/bin/odoo-sheller-mcp",
       "args": []
     }
   }
 }
 ```
 
-An agent cannot commit until you allow it. Where that config lives for Claude, Codex,
-Cursor and Zed, and the entry for the desktop app or the container:
-[docs/agent-guide.md](docs/agent-guide.md#running-under-claude-desktop).
+On Linux the path starts with `/home/<you>`. For the daemon in Docker, `command` is
+`docker` and `args` is
+`["exec", "-i", "odoo-sheller", "python", "-m", "odoo_sheller.mcp"]`.
+
+The daemon has to be running: an agent does not start it. An agent also cannot commit
+until you allow it. Which file the entry goes into for each agent, and the Codex
+format: [docs/agent-guide.md](docs/agent-guide.md#running-under-claude-desktop).
 
 ## Limitations
 

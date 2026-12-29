@@ -590,8 +590,8 @@ args = []
 
 `codex mcp add odoo-sheller -- <command>` writes the same table.
 
-The command can be spelled four ways. **From the installed app**, which needs
-nothing else on the machine:
+The command can be spelled four ways. **From the installed app**, or from a daemon
+run with `packaging/daemon.sh` — `packaging/daemon.sh mcp` prints this entry:
 
 ```json
 {
@@ -603,6 +603,9 @@ nothing else on the machine:
   }
 }
 ```
+
+`packaging/daemon.sh` makes that link to the checkout when there is none that works,
+and leaves the app's alone.
 
 `bin/odoo-sheller-mcp` is a link the app points at whatever copy of itself is
 installed now, refreshed on every launch — so an update or a move leaves the

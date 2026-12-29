@@ -6,6 +6,7 @@ daemon are the reasons it exists. The Docker script talks to a stub, so what is
 checked is the command it builds.
 """
 
+import json
 import os
 import re
 import signal
@@ -98,6 +99,31 @@ def test_a_daemon_that_cannot_start_shows_why(home):
     assert started.returncode == 1
     assert "address already in use" in started.stderr.lower()
     assert not pidfile(home).exists()
+
+
+def test_the_agent_entry_is_the_one_the_desktop_app_shows(home):
+    """One path to paste, whichever way the daemon is run: the app keeps a link
+    there for its own bundle, and this makes the same one from the checkout."""
+    shown = sh(DAEMON, "mcp", env=home)
+    assert shown.returncode == 0, shown.stderr
+    link = Path(home["HOME"]) / ".odoo-sheller" / "bin" / "odoo-sheller-mcp"
+    assert json.loads(shown.stdout) == {
+        "mcpServers": {"odoo-sheller": {"command": str(link), "args": []}}
+    }
+    assert link.resolve() == (ROOT / ".venv" / "bin" / "odoo-sheller-mcp").resolve()
+
+
+def test_a_link_that_works_is_left_and_a_broken_one_is_replaced(home):
+    link = Path(home["HOME"]) / ".odoo-sheller" / "bin" / "odoo-sheller-mcp"
+    link.parent.mkdir(parents=True)
+    app = Path(home["HOME"]) / "the-app-server"
+    app.touch()
+    link.symlink_to(app)
+    sh(DAEMON, "mcp", env=home)
+    assert link.resolve() == app.resolve()
+    app.unlink()
+    sh(DAEMON, "mcp", env=home)
+    assert link.exists()
 
 
 @pytest.fixture
