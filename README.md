@@ -15,44 +15,95 @@ or on a server over SSH. Nothing is installed on the Odoo side.
 > unmasked in `~/.odoo-sheller/journals/`, so read one before you share it.
 > More in [docs/security.md](docs/security.md).
 
-## Run it on macOS
+## How it fits together
 
-You need Docker running and [uv](https://docs.astral.sh/uv/getting-started/installation/).
-From a clone of this repository:
+The **daemon** is the program: it holds the Odoo sessions and serves the UI on
+<http://127.0.0.1:8765/web>. You look at it through a **browser** or through the
+**desktop app**, which is a window around the same daemon with a terminal under it.
+Both show the same sessions, and you need only one of them.
+
+| | macOS | Linux |
+|---|---|---|
+| Daemon and a browser | [yes](#macos-daemon-and-a-browser) | [yes](#linux-daemon-and-a-browser) |
+| Desktop app | [yes, you build it](#macos-desktop-app) | [no](#linux-desktop-app) |
+| Daemon in Docker and a browser | [yes](#either-system-daemon-in-docker) | [yes](#either-system-daemon-in-docker) |
+
+Not sure? Take the daemon and a browser: it is one command. Run everything below
+from a clone of this repository.
+
+## macOS: daemon and a browser
+
+Needs Docker running and [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
 ```bash
 packaging/daemon.sh start
 ```
 
-Then open <http://127.0.0.1:8765/web>. The first start also installs the
-dependencies, and Python if it is missing.
+Open <http://127.0.0.1:8765/web>. The first start also installs the dependencies,
+and Python if it is missing.
 
-There is a desktop app too, with a terminal under the UI, for Apple Silicon.
-Building it needs Rust: see [odoo-sheller-app/README.md](odoo-sheller-app/README.md).
+## macOS: desktop app
 
-## Run it on Linux
+The daemon is inside the app, so there is nothing else to start. For Apple Silicon.
 
-You need the same two things, and `docker ps` has to work without `sudo`
-([how](https://docs.docker.com/engine/install/linux-postinstall/)). Then the same
-command:
+**1. Once, install the build tools:** uv, as above, [Rust](https://rustup.rs), and
+
+```bash
+xcode-select --install
+```
+
+```bash
+cargo install tauri-cli --locked
+```
+
+**2. Build it and put it in `/Applications`:**
+
+```bash
+packaging/app.sh install
+```
+
+The first build takes minutes. Then open **odoo-sheller** like any other app; Docker
+has to be running. To get a `.dmg` for somebody else instead, run
+`packaging/app.sh dmg`.
+
+If a daemon is already running, the app uses it and leaves it running when you quit.
+Otherwise the app starts its own, and quitting stops it along with its sessions.
+
+Shortcuts, settings and running it from source:
+[odoo-sheller-app/README.md](odoo-sheller-app/README.md).
+
+## Linux: daemon and a browser
+
+Needs Docker, [uv](https://docs.astral.sh/uv/getting-started/installation/), and
+`docker ps` working without `sudo`
+([how](https://docs.docker.com/engine/install/linux-postinstall/)).
 
 ```bash
 packaging/daemon.sh start
 ```
 
-## Run it in Docker instead
+Open <http://127.0.0.1:8765/web>.
 
-On either system, with Docker alone. The image is private, so run
+## Linux: desktop app
+
+There is none yet. The browser shows the same UI; what you go without is the app's
+built-in terminal, its menu shortcuts and its Settings window.
+
+## Either system: daemon in Docker
+
+If you would rather install nothing but Docker. The image is private, so run
 `docker login ghcr.io` once, with a token that has `read:packages`.
 
 ```bash
 packaging/docker.sh start
 ```
 
-It cannot open odoo.sh builds or SSH servers. Without a clone, use the plain
-`docker run` in [docs/container.md](docs/container.md).
+Open <http://127.0.0.1:8765/web>. This one cannot open odoo.sh builds or SSH servers.
+Without a clone, use the plain `docker run` in [docs/container.md](docs/container.md).
 
 ## Everyday commands
+
+For a daemon you started with a script. The desktop app looks after its own.
 
 | | |
 |---|---|
@@ -63,7 +114,10 @@ It cannot open odoo.sh builds or SSH servers. Without a clone, use the plain
 | `packaging/daemon.sh key` | The admin key, when the UI asks for it |
 | `packaging/docker.sh stop` / `log` | The same for the container |
 
-To update: `git pull`, `uv sync`, `packaging/daemon.sh restart`.
+To update, `git pull`, then:
+
+- daemon: `uv sync` and `packaging/daemon.sh restart`
+- desktop app: `packaging/app.sh install`
 
 ## First session
 
@@ -99,7 +153,7 @@ Cursor and Zed, and the entry for the desktop app or the container:
 | | |
 |---|---|
 | Windows | Not supported |
-| Desktop app | macOS on Apple Silicon only, and not notarized: macOS asks you to allow a downloaded copy |
+| Desktop app | macOS on Apple Silicon only. Not notarized, so a downloaded `.dmg` is blocked until you [allow it](odoo-sheller-app/README.md#a-dmg-to-send-someone) |
 | Linux | Tested on Debian. Not tested with SELinux (Fedora, RHEL) |
 | Daemon in Docker | Local containers only: no odoo.sh, no SSH servers |
 | Odoo 13 and 14 | Open with a warning, not fully tested. Older ones are refused |
