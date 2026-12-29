@@ -79,7 +79,7 @@ The reasoning behind each of these, and what they don't cover, is in
 
 | | |
 |---|---|
-| OS | macOS for the native daemon; Linux or macOS for the containerized one |
+| OS | Linux or macOS, native or containerized; the desktop app is macOS only |
 | Python | 3.12 or newer |
 | Package manager | [uv](https://docs.astral.sh/uv/) (preferred) or pip + venv |
 | Docker | Docker CLI; a running Odoo **15 through 20** container (13 and 14 open too, with a warning: not fully tested) |
@@ -120,6 +120,7 @@ It runs no Docker Engine of its own: it mounts the host's socket and drives the
 same containers a native daemon would.
 
 ```bash
+mkdir -p "$HOME/.odoo-sheller"
 docker run -d --name odoo-sheller \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -v "$HOME/.odoo-sheller:/data/.odoo-sheller" \

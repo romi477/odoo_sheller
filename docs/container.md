@@ -16,6 +16,7 @@ is a `DOCKER_HOST` that is not a unix socket.
 ## Start
 
 ```bash
+mkdir -p "$HOME/.odoo-sheller"
 docker run -d \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -v "$HOME/.odoo-sheller:/data/.odoo-sheller" \
@@ -32,6 +33,10 @@ Every one of those five is required, and each is required for a reason:
 | `-v $HOME/.odoo-sheller:/data/.odoo-sheller` | Journals must land where a natively installed daemon writes and reads them. A named volume would fork the history by how the daemon happened to be started. |
 | `-e ODOO_SHELLER_UID` / `_GID` | Who owns those journals. On a first run there is no directory to infer it from, so without it the container exits 2. |
 | `-p 127.0.0.1:8765:8765` | The entire security boundary. See below. |
+
+Create the state directory first, as the user who will own it. On Linux, Docker
+creates a missing mount source itself, owned by root, and the daemon then exits 1
+with `Permission denied`.
 
 The container name is yours to pick. Nothing in the contract depends on it
 except the MCP command, which a human pastes into a client config.

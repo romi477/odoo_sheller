@@ -407,3 +407,13 @@ def test_the_security_doc_names_the_limits_of_the_psql_guard():
     for sql in ("do $$ begin null; end $$", "set a = 1", "\\! ls"):
         with pytest.raises(PsqlRefused):
             check_sql(sql)
+
+
+@pytest.mark.parametrize("path", [README, README.parent / "docs" / "container.md"])
+def test_the_run_command_makes_the_state_directory_first(path):
+    """On Linux dockerd creates a missing bind source as root, and the daemon,
+    running as the caller's uid, dies on `Permission denied`."""
+    text = path.read_text(encoding="utf-8")
+    run = text.index('-v "$HOME/.odoo-sheller:/data/.odoo-sheller"')
+    block = text[text.rindex("```bash", 0, run):run]
+    assert 'mkdir -p "$HOME/.odoo-sheller"' in block
