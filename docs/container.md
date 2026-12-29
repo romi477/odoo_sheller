@@ -35,8 +35,8 @@ Every one of those five is required, and each is required for a reason:
 | `-p 127.0.0.1:8765:8765` | The entire security boundary. See below. |
 
 Create the state directory first, as the user who will own it. On Linux, Docker
-creates a missing mount source itself, owned by root, and the daemon then exits 1
-with `Permission denied`.
+creates a missing mount source itself, owned by root, and the container then exits 3
+and prints the `chown` that fixes it.
 
 The container name is yours to pick. Nothing in the contract depends on it
 except the MCP command, which a human pastes into a client config.
@@ -263,6 +263,7 @@ state it cannot serve from:
 |---|---|
 | 1 | No socket at `/var/run/docker.sock`. It was not mounted. |
 | 2 | The state directory does not exist and no `ODOO_SHELLER_UID` was given. |
+| 3 | The daemon's user cannot write to the state directory. The message has the `chown` to run on the host. |
 
 Code 2 is deliberately a refusal on every host. The entrypoint runs inside a
 Linux container and cannot tell which kind of host it is on. On Linux, starting

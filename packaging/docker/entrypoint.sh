@@ -103,6 +103,18 @@ if [ -z "$socket_group" ]; then
 fi
 usermod -aG "$socket_group" "$RUN_USER"
 
+# Asked as the user who will write: root may write anywhere. On Linux dockerd
+# creates a missing mount source itself, owned by root. Its ownership is still
+# the host's to change, so say how instead of changing it.
+if ! gosu "$RUN_USER" test -w "$STATE" -a -x "$STATE"; then
+    echo "odoo-sheller: uid $uid cannot write to $STATE." >&2
+    echo "  The mounted directory belongs to uid $(owner_uid "$STATE"). Docker creates it as" >&2
+    echo "  root when it did not exist on the host. On the host, run:" >&2
+    echo "    sudo chown -R $uid:$gid \"\$HOME/.odoo-sheller\"" >&2
+    echo "  (or the directory you mounted), then start this container again." >&2
+    exit 3
+fi
+
 # env HOME=, because gosu takes HOME from the account it switches to. An
 # adopted account carries its own home — www-data lives in /var/www — and
 # the daemon builds every state path from Path.home(), so without this the

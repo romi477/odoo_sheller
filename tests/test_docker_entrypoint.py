@@ -139,3 +139,25 @@ def test_a_given_uid_makes_the_first_run_work(fake_socket, tmp_path):
     assert result.returncode == 0
     assert state.is_dir()
     assert plan(result)["uid"] == "1000"
+
+
+def test_a_directory_the_daemon_may_not_write_is_named_with_its_fix(fake_socket, tmp_path):
+    """On Linux dockerd creates a missing mount source as root. The daemon then
+    died in a traceback that named neither the cause nor the command."""
+    state = tmp_path / "state"
+    state.mkdir()
+    tools = tmp_path / "tools"
+    tools.mkdir()
+    for tool in ("getent", "groupadd", "useradd", "usermod"):
+        (tools / tool).write_text("#!/bin/sh\n")
+    # The one question asked as the daemon's user is whether it may write.
+    (tools / "gosu").write_text("#!/bin/sh\n[ \"$2\" = test ] && exit 1\necho started\n")
+    for tool in tools.iterdir():
+        tool.chmod(0o755)
+    result = run(
+        fake_socket, state, ODOO_SHELLER_DRY_RUN="", ODOO_SHELLER_UID=4242,
+        ODOO_SHELLER_GID=4243, HOME=tmp_path, PATH=f"{tools}:{os.environ['PATH']}",
+    )
+    assert result.returncode == 3, result.stderr
+    assert "started" not in result.stdout
+    assert 'sudo chown -R 4242:4243 "$HOME/.odoo-sheller"' in result.stderr

@@ -293,6 +293,32 @@ def test_no_state_and_no_uid_is_refused(tmp_path):
     assert "ODOO_SHELLER_UID" in attempt.stderr
 
 
+def test_a_root_owned_directory_is_refused_with_the_command_that_fixes_it():
+    """What dockerd leaves on Linux when ~/.odoo-sheller was not there. A named
+    volume, because a bind mount from macOS fakes its ownership."""
+    name = f"odoo-sheller-rootdir-{free_port()}"
+    try:
+        attempt = subprocess.run(
+            [
+                "docker", "run", "--rm", "--name", name,
+                "-v", f"{HOST_SOCKET}:/var/run/docker.sock",
+                "-v", f"{name}:/data/.odoo-sheller",
+                "-e", "ODOO_SHELLER_UID=1000", "-e", "ODOO_SHELLER_GID=1000",
+                IMAGE,
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=60,
+        )
+    finally:
+        subprocess.run(["docker", "rm", "-f", name], capture_output=True, check=False)
+        subprocess.run(["docker", "volume", "rm", name], capture_output=True, check=False)
+    assert attempt.returncode == 3, attempt.stdout + attempt.stderr
+    assert "sudo chown -R 1000:1000" in attempt.stderr
+    assert "Traceback" not in attempt.stderr
+
+
 def test_health_hands_out_a_working_mcp_command(daemon):
     """The whole point of the field: run what it says, unchanged, and reach an
     MCP server for this daemon."""
