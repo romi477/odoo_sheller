@@ -685,7 +685,8 @@ def test_a_refused_run_says_so(app_js):
     never a silent no-op. The hint says what the key does now, and a press that is
     refused shows."""
     hint = _js_function(app_js, "editorHint")
-    assert "'⌘+Enter to run · ↑↓ history'" in hint
+    assert "`${RUN_KEY} to run · ↑↓ history`" in hint
+    assert "`${state} — ${RUN_KEY} waits for ready · ↑↓ history`" in hint
     assert "record.info.state" in hint
     bind = _js_function(app_js, "bindSessionPanel")
     assert "panel.querySelector('.editor-label .hint'), editorHint(record, accepting)" in bind
@@ -2048,7 +2049,16 @@ def test_an_empty_feed_during_a_test_run_leaves_it_to_the_run_card(app_js):
     assert "Tests are running — open Logs to watch them live." not in body, (
         "the test-run card says it now"
     )
-    assert "No commands yet — press ⌘+Enter to run" in body
+    assert "No commands yet — press ${RUN_KEY} to run" in body
+
+
+def test_the_run_key_is_named_as_this_keyboard_has_it(app_js):
+    """Ctrl+Enter always worked; off a Mac the page only ever named ⌘, a key
+    that keyboard does not have."""
+    assert (
+        "const RUN_KEY = /^(Mac|iP)/.test(navigator.platform) ? '⌘+Enter' : 'Ctrl+Enter';"
+        in app_js
+    )
 
 
 def test_new_key_spins_while_a_session_is_opening(app_js):

@@ -380,6 +380,7 @@ hint always explains why a key is inert.
 | **New** | Opens another session on the same container and database as a new tab, without leaving this one |
 
 There's no on-screen "run" key — `⌘+Enter` / `Ctrl+Enter` runs the buffer.
+Both work everywhere; the hints name `⌘+Enter` on a Mac and `Ctrl+Enter` elsewhere.
 There's no "reconnect" either: a dead session is closed or left as a tab, and
 a fresh one is opened with **New**.
 

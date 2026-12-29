@@ -10,6 +10,8 @@ const LOG_PIN_SLACK = 24;
 // array, every state message rebuilt sixty thousand DOM nodes. The page stops
 // answering clicks long before that is noticed as a log problem.
 const LOG_BUFFER = 5000;
+// The editor takes both; the hints name the one this keyboard has.
+const RUN_KEY = /^(Mac|iP)/.test(navigator.platform) ? '⌘+Enter' : 'Ctrl+Enter';
 const state = {
   screen: 'connect',
   containers: [],
@@ -3047,17 +3049,17 @@ function dedentCode(code) {
   return lines.map((line) => (line.startsWith(margin) ? line.slice(margin.length) : '')).join('\n');
 }
 
-// What ⌘+Enter does right now, said before it is pressed: ui-guide promises a
+// What the run key does right now, said before it is pressed: ui-guide promises a
 // refusal that shows before you try, never a silent no-op.
 function editorHint(record, accepting) {
   if (accepting) {
 
-    return '⌘+Enter to run · ↑↓ history';
+    return `${RUN_KEY} to run · ↑↓ history`;
   }
   const state = record.info.state;
   if (state === 'busy' || state === 'starting') {
 
-    return `${state} — ⌘+Enter waits for ready · ↑↓ history`;
+    return `${state} — ${RUN_KEY} waits for ready · ↑↓ history`;
   }
 
   return `${state} — nothing runs here · ↑↓ history`;
@@ -3285,7 +3287,7 @@ function renderFeed(feed, id, record) {
     return;
   }
   if (!record.cells.length) {
-    cards.innerHTML = '<p class="empty">No commands yet — press ⌘+Enter to run</p>';
+    cards.innerHTML = `<p class="empty">No commands yet — press ${RUN_KEY} to run</p>`;
 
     return;
   }
