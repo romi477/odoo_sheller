@@ -5,6 +5,44 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.14.0] — 2026-12-29
+
+The daemon is supported on Linux without Docker, and starts with one command on
+either system. The README says how to run it and little else. Nothing is removed
+from the API or the MCP surface.
+
+Verified live on Debian, arm64, against Odoo 19: sessions, `psql`, SSH through
+`sudo`, the frozen build and the image. Not tried on a system with SELinux. The
+desktop app is still macOS only.
+
+### Added
+
+- `packaging/daemon.sh`: the daemon in the background, with `start`, `stop`,
+  `restart`, `status`, `log` and `key`. The first start installs the
+  dependencies. It replaces the shell function the README asked people to paste,
+  and never stops a daemon it did not start.
+- `packaging/daemon.sh mcp` prints the entry for an agent's config. It is the one
+  the desktop app shows: the script keeps the same
+  `~/.odoo-sheller/bin/odoo-sheller-mcp` link when there is none that works.
+- `packaging/docker.sh`: `start`, `stop` and `log` for the containerized daemon,
+  in place of a `docker run` with five required flags.
+- `packaging/app.sh dev` runs the desktop window from source.
+
+### Changed
+
+- The README is a guide to running it on macOS, on Linux and in Docker, with the
+  limitations. The API reference is now `docs/api.md`; setup and tests are
+  `docs/development.md`.
+
+### Fixed
+
+- On Linux, a container started before `~/.odoo-sheller` existed died in a
+  `PermissionError` traceback, because Docker creates the directory as root. It
+  now exits 3 and prints the `chown` to run, and the documented command makes the
+  directory first.
+- The editor's hints name `Ctrl+Enter` off a Mac, where they named a key that
+  keyboard does not have. Both keys worked before and still do.
+
 ## [1.13.5] — 2026-12-23
 
 A container whose database server is only on Odoo's command line now connects,
@@ -2185,6 +2223,7 @@ explicit, confirmed act.
 - Deferred: outgoing HTTP tracing, `changed` record diffing, synchronous
   `with_delay`, and live streaming of output while a command runs.
 
+[1.14.0]: https://github.com/romi477/odoo_sheller/compare/v1.13.5...v1.14.0
 [1.13.5]: https://github.com/romi477/odoo_sheller/compare/v1.13.4...v1.13.5
 [1.13.4]: https://github.com/romi477/odoo_sheller/compare/v1.13.3...v1.13.4
 [1.13.3]: https://github.com/romi477/odoo_sheller/compare/v1.13.2...v1.13.3
