@@ -68,11 +68,11 @@ async def test_the_agent_guide_lists_every_tool_that_exists():
         assert f"`{tool.name}`" in table, tool.name
 
 
-def test_the_readme_api_table_lists_every_session_route():
+def test_the_api_table_lists_every_session_route():
     """The table reads as exhaustive, so a missing row understates the API."""
     from odoo_sheller.api import create_app
 
-    text = README.read_text(encoding="utf-8")
+    text = read("api.md")
     app = create_app()
     for route in app.routes:
         path = getattr(route, "path", "")
@@ -276,11 +276,11 @@ def test_mcp_config_still_writes_nothing():
     assert "OpenOptions" not in text
 
 
-def test_the_readme_api_table_lists_health():
+def test_the_api_table_lists_health():
     """The table reads as exhaustive; a missing /health row hides the liveness probe."""
     from odoo_sheller.api import create_app
 
-    text = README.read_text(encoding="utf-8")
+    text = read("api.md")
     paths = {getattr(route, "path", "") for route in create_app().routes}
     assert "/health" in paths
     assert "| `GET` | `/health` |" in text
@@ -293,18 +293,32 @@ def test_the_readme_no_longer_says_the_daemon_cannot_be_containerized():
     assert "daemon is not containerized" not in text
 
 
-def test_the_readme_publishes_the_port_to_loopback_only():
+def test_no_example_publishes_the_port_wider_than_loopback():
     """In this mode the published port is the entire security boundary. An
     example without the 127.0.0.1 prefix is an example that offers
     unauthenticated code execution to the network."""
-    text = README.read_text(encoding="utf-8")
-    assert "-p 127.0.0.1:8765:8765" in text
-    assert "-p 8765:8765" not in text
+    script = (README.parent / "packaging" / "docker.sh").read_text(encoding="utf-8")
+    assert "-p 127.0.0.1:8765:8765" in script
+    for text in (README.read_text(encoding="utf-8"), script):
+        assert "-p 8765:8765" not in text
 
 
-def test_the_readme_requires_the_state_bind_mount():
-    text = README.read_text(encoding="utf-8")
-    assert "/data/.odoo-sheller" in text
+def test_every_local_link_in_the_docs_leads_somewhere():
+    """The README is mostly links now; a dead one is a lost page."""
+    root = README.parent
+    pages = [README, root / "odoo-sheller-app" / "README.md", *DOCS.glob("*.md")]
+    for page in pages:
+        text = re.sub(r"```.*?```", "", page.read_text(encoding="utf-8"), flags=re.DOTALL)
+        for link in re.findall(r"\]\(([^)\s]+)\)", text):
+            if re.match(r"https?:", link):
+                continue
+            path, _, anchor = link.partition("#")
+            target = (page.parent / path).resolve() if path else page
+            assert target.exists(), f"{page.name}: {link}"
+            if anchor:
+                heads = re.findall(r"^#+ (.+)$", target.read_text(encoding="utf-8"), re.MULTILINE)
+                slugs = {re.sub(r"[^\w\- ]", "", h.lower()).replace(" ", "-") for h in heads}
+                assert anchor in slugs, f"{page.name}: {link}"
 
 
 def test_security_says_what_the_socket_mount_grants():
@@ -373,13 +387,13 @@ def test_security_documents_the_container_switch():
         assert says in text, says
 
 
-def test_the_readme_api_table_lists_the_switch_routes():
-    text = README.read_text(encoding="utf-8")
+def test_the_api_table_lists_the_switch_routes():
+    text = read("api.md")
     assert "/api/agent-commit" in text
 
 
-def test_the_readme_api_table_lists_the_guidance_routes():
-    text = README.read_text(encoding="utf-8")
+def test_the_api_table_lists_the_guidance_routes():
+    text = read("api.md")
     assert "`/api/help`" in text
     assert "`/api/help/{topic}`" in text
 
@@ -409,11 +423,10 @@ def test_the_security_doc_names_the_limits_of_the_psql_guard():
             check_sql(sql)
 
 
-@pytest.mark.parametrize("path", [README, README.parent / "docs" / "container.md"])
-def test_the_run_command_makes_the_state_directory_first(path):
+def test_the_run_command_makes_the_state_directory_first():
     """On Linux dockerd creates a missing bind source as root, and the daemon,
-    running as the caller's uid, dies on `Permission denied`."""
-    text = path.read_text(encoding="utf-8")
+    running as the caller's uid, cannot write there."""
+    text = read("container.md")
     run = text.index('-v "$HOME/.odoo-sheller:/data/.odoo-sheller"')
     block = text[text.rindex("```bash", 0, run):run]
     assert 'mkdir -p "$HOME/.odoo-sheller"' in block

@@ -1,6 +1,7 @@
 #!/bin/sh
 # Build the desktop app, and optionally replace the installed copy.
 #
+#   packaging/app.sh dev        the window from source, rebuilt on every save
 #   packaging/app.sh build      the .app  (freeze + rust + bundle)
 #   packaging/app.sh dmg        the .dmg to hand someone
 #   packaging/app.sh install    build, then replace /Applications/odoo-sheller.app
@@ -39,6 +40,12 @@ assert_ours() {
 }
 
 case "${1:-build}" in
+    dev)
+        # The daemon first, and not the window's child: quitting then leaves it
+        # and its sessions running.
+        "$ROOT/packaging/daemon.sh" start
+        cd "$APP_DIR"
+        exec cargo tauri dev ;;
     build) build app; echo; echo "built: $BUNDLE" ;;
     dmg)   build dmg; echo; echo "built: $APP_DIR/src-tauri/target/release/bundle/dmg/" ;;
     install)
@@ -60,5 +67,5 @@ case "${1:-build}" in
         echo "Locally built, so it carries no com.apple.quarantine and opens with"
         echo "no prompt. That says nothing about a copy someone downloads."
         ;;
-    *) die "usage: $0 [build|dmg|install]" ;;
+    *) die "usage: $0 [dev|build|dmg|install]" ;;
 esac

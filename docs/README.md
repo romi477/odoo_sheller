@@ -1,7 +1,7 @@
 # Documentation
 
-Everything here assumes you've read the top-level [README](../README.md) —
-install, quick start, the API reference, and the controls table live there.
+Everything here assumes you've read the top-level [README](../README.md):
+how to run it, a first session, and the limitations live there.
 This folder goes deeper on the parts worth explaining once, properly.
 
 | Document | What it covers |
@@ -9,8 +9,10 @@ This folder goes deeper on the parts worth explaining once, properly.
 | [architecture.md](architecture.md) | How odoo-sheller actually works: the three processes, the wire protocol between daemon and container, the session state machine, and the journal format |
 | [ui-guide.md](ui-guide.md) | Using the web UI screen by screen — Connect, Sessions, Journals — with every control and what it guarantees |
 | [agent-guide.md](agent-guide.md) | Giving an AI agent access through the MCP server: the tool list, ownership and handover from the agent's side, running it under Claude Desktop |
+| [api.md](api.md) | The HTTP and WebSocket API: every route, the keys, what a journal export carries |
 | [container.md](container.md) | Running the daemon as a container: the runtime contract a caller codes against — flags, label, health, exit codes |
 | [security.md](security.md) | The actual security model: what's protected, what deliberately isn't, and why journals aren't masked |
+| [development.md](development.md) | Working on this repository: setup, running with reload, the test suites |
 | [faq.md](faq.md) | Plain-language questions and answers, in English |
 | [faq-ru.md](faq-ru.md) | То же самое по-русски |
 | [desktop-app/architecture.md](desktop-app/architecture.md) | The macOS app on Tauri: what wraps the daemon, why the port is fixed, where the UI comes from, packaging and signing |

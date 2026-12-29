@@ -4,7 +4,7 @@
 # is the choice that closes nothing.
 #
 # Consumers therefore need `docker login ghcr.io` with a token carrying
-# read:packages. That is documented in README.md.
+# read:packages. That is documented in docs/container.md.
 
 name: image
 

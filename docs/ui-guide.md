@@ -7,7 +7,7 @@ local Odoo containers, many times a day, in short bursts: speed of the loop
 reward knowing they're there.
 
 The UI is served at `/web` (`/` redirects there) and is a plain client of the
-HTTP/WebSocket API described in the [README](../README.md#api) — an agent
+HTTP/WebSocket API described in [api.md](api.md) — an agent
 using the [MCP server](agent-guide.md) can do everything a browser can, and
 the two see each other's sessions live.
 
@@ -545,4 +545,4 @@ marks a cell's result, which green beside the cyan frame made oil on oil. No
 CDN, no web fonts, no remote images anywhere under `/web` — the whole page is
 served by the daemon and works with the network off. The one exception in
 this repository is `/docs` (Swagger UI), which is not under `/web` and needs
-a CDN for its own bundle; see the [README](../README.md#api).
+a CDN for its own bundle; see [api.md](api.md).

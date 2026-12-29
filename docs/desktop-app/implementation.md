@@ -87,7 +87,7 @@ as the rest of it: a test per change, `uv run python -m pytest`, `ruff` clean.
 - **Console scripts** — *done.* `odoo-sheller` runs the daemon and
   `odoo-sheller-mcp` the agent server, so neither is spelled as a `python -m`
   invocation in a config file or a shell function. They are named after the
-  package rather than `shellerd`: a shell function of that name is the
+  package rather than `shellerd`: a shell alias of that name is the
   documented way to run the daemon detached, and a function shadows a command
   on `PATH`.
 

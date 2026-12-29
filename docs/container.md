@@ -15,6 +15,9 @@ is a `DOCKER_HOST` that is not a unix socket.
 
 ## Start
 
+From a clone, [`packaging/docker.sh start`](../packaging/docker.sh) does all of this,
+waits for it to answer, and `stop` removes it. Without one:
+
 ```bash
 mkdir -p "$HOME/.odoo-sheller"
 docker run -d \
