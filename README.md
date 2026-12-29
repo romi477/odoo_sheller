@@ -112,6 +112,7 @@ For a daemon you started with a script. The desktop app looks after its own.
 | `packaging/daemon.sh restart` | The same, then start again |
 | `packaging/daemon.sh log` | Follow the log |
 | `packaging/daemon.sh key` | The admin key, when the UI asks for it |
+| `packaging/daemon.sh mcp` | The entry for an AI agent's config |
 | `packaging/docker.sh stop` / `log` | The same for the container |
 
 To update, `git pull`, then:
@@ -132,34 +133,47 @@ Every control is described in [docs/ui-guide.md](docs/ui-guide.md).
 ## Connect an AI agent
 
 Claude, Cursor and other agents reach the daemon through a small MCP server that comes
-with it. Add one entry to the agent's config, then restart the agent. Get the entry,
-with your own path already in it, from whichever you run:
+with it. The daemon has to be running: an agent does not start it. An agent also cannot
+commit until you allow it.
 
-| You run | Where the entry is |
-|---|---|
-| Desktop app | **Settings… → MCP**, press copy |
-| `packaging/daemon.sh` | `packaging/daemon.sh mcp` prints it |
+### On Linux, or on macOS with `daemon.sh`
 
-It is the same entry either way, so switching between the two changes nothing:
+After `packaging/daemon.sh start`, one command connects Claude Code:
 
-```json
-{
-  "mcpServers": {
-    "odoo-sheller": {
-      "command": "/Users/<you>/.odoo-sheller/bin/odoo-sheller-mcp",
-      "args": []
-    }
-  }
-}
+```bash
+claude mcp add --scope user odoo-sheller -- ~/.odoo-sheller/bin/odoo-sheller-mcp
 ```
 
-On Linux the path starts with `/home/<you>`. For the daemon in Docker, `command` is
-`docker` and `args` is
+or Codex:
+
+```bash
+codex mcp add odoo-sheller -- ~/.odoo-sheller/bin/odoo-sheller-mcp
+```
+
+For any other agent, print the entry and paste it into the agent's config:
+
+```bash
+packaging/daemon.sh mcp
+```
+
+| Agent | Config file, on Linux and macOS |
+|---|---|
+| Cursor | `~/.cursor/mcp.json` |
+| Zed | `~/.config/zed/settings.json`, under `context_servers` instead of `mcpServers` |
+
+### On macOS with the desktop app
+
+Open **Settings… → MCP** in the app and press copy. It is the same entry that
+`daemon.sh mcp` prints, so switching between the two changes nothing. The commands
+above work too, once the app has been started.
+
+### With the daemon in Docker
+
+`command` is `docker`, and `args` is
 `["exec", "-i", "odoo-sheller", "python", "-m", "odoo_sheller.mcp"]`.
 
-The daemon has to be running: an agent does not start it. An agent also cannot commit
-until you allow it. Which file the entry goes into for each agent, and the Codex
-format: [docs/agent-guide.md](docs/agent-guide.md#running-under-claude-desktop).
+More on each agent, Claude Desktop included:
+[docs/agent-guide.md](docs/agent-guide.md#running-under-claude-desktop).
 
 ## Limitations
 
